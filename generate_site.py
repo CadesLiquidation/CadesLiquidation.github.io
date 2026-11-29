@@ -50,7 +50,7 @@ FILTERS = ["All", "Washers", "Dryers", "Refrigerators", "Ranges",
 NON_APPLIANCE_CATS = {"Furniture", "Home Decor", "Overstock"}
 
 # Bump when styles.css / site.js change so browsers fetch the fresh files
-ASSET_VER = "63"
+ASSET_VER = "64"
 
 # Canonical public URL of the site (used for share tags, sitemap, schema)
 SITE_URL = "https://cadesliquidation.com"
@@ -626,33 +626,6 @@ def build_index(items, photo_of, sold):
       <img class="collage-a" src="images/photo-12-lg-set-black.jpg?v={ASSET_VER}" alt="Washer and dryer set">
       <img class="collage-b" src="images/photo-18-frigidaire-gallery.jpg?v={ASSET_VER}" alt="Refrigerator">
     </div>
-  </div>
-</section>
-<section class="wrap">
-  <div class="bf-band">
-    <div class="bf-head">
-      <span class="bf-eyebrow">Scratch &amp; Dent Refrigerators</span>
-      <strong class="bf-title">BLACK FRIDAY <span class="bf-gold">SALE</span></strong>
-      <span class="bf-dates">November 23&ndash;28</span>
-    </div>
-    <div class="bf-deals">
-      <a class="bf-deal" href="listings/1655838649379382/">
-        <img src="images/photo-312-lg-french-door-bf.jpg?v={ASSET_VER}" alt="LG French Door Refrigerator">
-        <span>
-          <span class="bf-deal-name">LG French Door Refrigerator</span>
-          <span class="bf-deal-price">$950 <s>Reg. $3,000</s></span>
-        </span>
-      </a>
-      <a class="bf-deal" href="listings/2361489474609411/">
-        <img src="images/photo-313-whirlpool-side-by-side-bf.jpg?v={ASSET_VER}" alt="Whirlpool Side-by-Side Refrigerator">
-        <span>
-          <span class="bf-deal-name">Whirlpool Side-by-Side Refrigerator</span>
-          <span class="bf-deal-price">$750 <s>Reg. $1,800</s></span>
-        </span>
-      </a>
-    </div>
-    <p class="bf-perk">Free delivery with installation</p>
-    <p class="bf-foot">While they last &mdash; <a href="sms:{SMS_PHONE}?&body={urllib.parse.quote('Hi Cade, is the Black Friday fridge sale still on?')}">text Cade</a> to claim yours before they&rsquo;re gone.</p>
   </div>
 </section>
 <section class="wrap">
