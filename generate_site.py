@@ -936,8 +936,29 @@ def build_more_detail(item, descriptions, photo_files, more_items, photo_of):
     if not desc_html:
         desc_html = ("<p>Contact us for full details, dimensions, and current "
                      "availability on this item.</p>")
-    gallery = (f'<div class="gallery"><img id="gallery-main" src="../../images/{esc(photo_files[0])}?v={ASSET_VER}" '
-               f'alt="{esc(item["title"])}"><span class="zoom-hint">Tap to zoom</span></div>')
+    if len(photo_files) > 1:
+        total = len(photo_files)
+        collapsed = total > 5
+        thumb_btns = []
+        for i, pf in enumerate(photo_files[1:], start=1):
+            cls = "thumb"
+            extra = ""
+            if collapsed and i == 5:
+                cls += " thumb-more"
+                extra = f' data-remaining="{total - 5}"'
+            thumb_btns.append(
+                f'<button class="{cls}"{extra} data-full="../../images/{esc(pf)}?v={ASSET_VER}">'
+                f'<img src="../../images/{esc(pf)}?v={ASSET_VER}" alt="{esc(item["title"])} - photo {i + 1}"></button>'
+            )
+        thumbs = "\n".join(thumb_btns)
+        gallery = f"""<div class="gallery">
+      <img id="gallery-main" src="../../images/{esc(photo_files[0])}?v={ASSET_VER}" alt="{esc(item['title'])}">
+      <span class="zoom-hint">Tap to zoom</span>
+      <div class="thumbs{" collapsed" if collapsed else ""}">{thumbs}</div>
+    </div>"""
+    else:
+        gallery = (f'<div class="gallery"><img id="gallery-main" src="../../images/{esc(photo_files[0])}?v={ASSET_VER}" '
+                   f'alt="{esc(item["title"])}"><span class="zoom-hint">Tap to zoom</span></div>')
     mp_url = item.get("url", "")
     mp_button = (f'<a class="btn btn-fb btn-lg" href="{esc(mp_url)}">View this listing on Facebook Marketplace</a>'
                  if mp_url else "")
