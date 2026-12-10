@@ -64,7 +64,7 @@ WARRANTY_NOTE = ("New and scratch-and-dent appliances may come with a 1-year "
 
 APPT_NOTE = ("By appointment only \u2014 book online or call/message to schedule a time "
              "to come see anything.")
-BOOKING_URL = "https://book.cadesliquidation.com"
+BOOKING_URL = "https://appointments.cadesliquidation.com"
 
 ADDRESS_SHORT = "1206 S Adelaide St Suite 7, Normal, IL"
 ADDRESS_NOTE = "Back parking lot, Suite 7 \u2014 behind Popejoy"
