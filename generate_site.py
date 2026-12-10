@@ -834,10 +834,11 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
                 if item.get("sale_price") and not sold else "")
     sale_perk = ('<p class="sale-perk">Black Friday: free delivery with installation &mdash; ends Nov 28.</p>'
                  if item.get("sale_price") and not sold else "")
+    booking_url = f"{BOOKING_URL}/?item={urllib.parse.quote(item['title'])}"
     cta = ("" if sold else f"""<div class="detail-cta">
       <div class="detail-cta-main">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text about this item: <span data-config="phone"></span></a>
-        <a class="btn btn-book btn-lg" href="{BOOKING_URL}" target="_blank" rel="noopener">Book a viewing</a>
+        <a class="btn btn-book btn-lg" href="{booking_url}" target="_blank" rel="noopener">Book a viewing</a>
         {mp_button}
       </div>
       <div class="detail-cta-sub">
@@ -972,10 +973,11 @@ def build_more_detail(item, descriptions, photo_files, more_items, photo_of):
     ask_body = urllib.parse.quote(
         f"Hi Cade, is this still available? {item['title']} ({item['price']})")
     ask_href = f"sms:{SMS_PHONE}?&body={ask_body}"
+    booking_url = f"{BOOKING_URL}/?item={urllib.parse.quote(item['title'])}"
     cta = ("" if sold else f"""<div class="detail-cta">
       <div class="detail-cta-main">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text about this item: <span data-config="phone"></span></a>
-        <a class="btn btn-book btn-lg" href="{BOOKING_URL}" target="_blank" rel="noopener">Book a viewing</a>
+        <a class="btn btn-book btn-lg" href="{booking_url}" target="_blank" rel="noopener">Book a viewing</a>
         {mp_button}
       </div>
       <div class="detail-cta-sub">
