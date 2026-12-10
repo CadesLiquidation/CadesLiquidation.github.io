@@ -50,7 +50,7 @@ FILTERS = ["All", "Washers", "Dryers", "Refrigerators", "Ranges",
 NON_APPLIANCE_CATS = {"Furniture", "Home Decor", "Overstock"}
 
 # Bump when styles.css / site.js change so browsers fetch the fresh files
-ASSET_VER = "64"
+ASSET_VER = "65"
 
 # Canonical public URL of the site (used for share tags, sitemap, schema)
 SITE_URL = "https://cadesliquidation.com"
@@ -619,7 +619,7 @@ def build_index(items, photo_of, sold):
       <div class="hero-cta">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text: <span data-config="phone"></span></a>
         <a class="btn btn-bundle btn-lg" href="bundle/">Build a bundle &amp; save</a>
-        <a class="btn btn-lg" href="{BOOKING_URL}">Book a viewing</a>
+        <a class="btn btn-book btn-lg" href="{BOOKING_URL}" target="_blank" rel="noopener">Book a viewing</a>
       </div>
       <p class="appt-note appt-note-hero">{esc(APPT_NOTE)}</p>
     </div>
@@ -837,7 +837,7 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
     cta = ("" if sold else f"""<div class="detail-cta">
       <div class="detail-cta-main">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text about this item: <span data-config="phone"></span></a>
-        <a class="btn btn-lg" href="{BOOKING_URL}">Book a viewing</a>
+        <a class="btn btn-book btn-lg" href="{BOOKING_URL}" target="_blank" rel="noopener">Book a viewing</a>
         {mp_button}
       </div>
       <div class="detail-cta-sub">
@@ -975,7 +975,7 @@ def build_more_detail(item, descriptions, photo_files, more_items, photo_of):
     cta = ("" if sold else f"""<div class="detail-cta">
       <div class="detail-cta-main">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text about this item: <span data-config="phone"></span></a>
-        <a class="btn btn-lg" href="{BOOKING_URL}">Book a viewing</a>
+        <a class="btn btn-book btn-lg" href="{BOOKING_URL}" target="_blank" rel="noopener">Book a viewing</a>
         {mp_button}
       </div>
       <div class="detail-cta-sub">
@@ -1300,7 +1300,7 @@ def build_contact():
       <strong>Email</strong>
       <span data-config="email"></span>
     </a>
-    <a class="contact-card" href="{BOOKING_URL}">
+    <a class="contact-card" href="{BOOKING_URL}" target="_blank" rel="noopener">
       <strong>Book a viewing</strong>
       <span>{esc(ADDRESS_SHORT)} &mdash; by appointment only</span>
     </a>
