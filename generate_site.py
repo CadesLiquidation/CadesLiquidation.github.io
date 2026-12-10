@@ -62,8 +62,9 @@ SMS_PHONE = "+13094344800"
 WARRANTY_NOTE = ("New and scratch-and-dent appliances may come with a 1-year "
                  "warranty, but a warranty is not guaranteed.")
 
-APPT_NOTE = ("By appointment only \u2014 call or message to schedule a time "
+APPT_NOTE = ("By appointment only \u2014 book online or call/message to schedule a time "
              "to come see anything.")
+BOOKING_URL = "https://book.cadesliquidation.com"
 
 ADDRESS_SHORT = "1206 S Adelaide St Suite 7, Normal, IL"
 ADDRESS_NOTE = "Back parking lot, Suite 7 \u2014 behind Popejoy"
@@ -618,6 +619,7 @@ def build_index(items, photo_of, sold):
       <div class="hero-cta">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text: <span data-config="phone"></span></a>
         <a class="btn btn-bundle btn-lg" href="bundle/">Build a bundle &amp; save</a>
+        <a class="btn btn-lg" href="{BOOKING_URL}">Book a viewing</a>
       </div>
       <p class="appt-note appt-note-hero">{esc(APPT_NOTE)}</p>
     </div>
@@ -835,6 +837,7 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
     cta = ("" if sold else f"""<div class="detail-cta">
       <div class="detail-cta-main">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text about this item: <span data-config="phone"></span></a>
+        <a class="btn btn-lg" href="{BOOKING_URL}">Book a viewing</a>
         {mp_button}
       </div>
       <div class="detail-cta-sub">
@@ -972,6 +975,7 @@ def build_more_detail(item, descriptions, photo_files, more_items, photo_of):
     cta = ("" if sold else f"""<div class="detail-cta">
       <div class="detail-cta-main">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text about this item: <span data-config="phone"></span></a>
+        <a class="btn btn-lg" href="{BOOKING_URL}">Book a viewing</a>
         {mp_button}
       </div>
       <div class="detail-cta-sub">
@@ -1296,10 +1300,10 @@ def build_contact():
       <strong>Email</strong>
       <span data-config="email"></span>
     </a>
-    <div class="contact-card">
-      <strong>Visit</strong>
+    <a class="contact-card" href="{BOOKING_URL}">
+      <strong>Book a viewing</strong>
       <span>{esc(ADDRESS_SHORT)} &mdash; by appointment only</span>
-    </div>
+    </a>
   </div>
   <h2>Send a message</h2>
   <form class="contact-form" action="https://formsubmit.co/{esc(email)}" method="POST">
