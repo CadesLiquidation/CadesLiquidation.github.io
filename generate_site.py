@@ -339,7 +339,7 @@ def footer(prefix="", fine_print=None):
       {guide_links}
     </nav>
   </div>
-  <div class="wrap footer-small">{small} &middot; {esc(ADDRESS_SHORT)} &middot; <a href="{prefix}family/">Our Family Businesses</a></div>
+  <div class="wrap footer-small">{small} &middot; {esc(ADDRESS_SHORT)} &middot; <a href="{prefix}family/">Our Family Businesses</a> &middot; <a href="{prefix}privacy/">Privacy Policy</a> &middot; <a href="{prefix}terms/">Terms &amp; Conditions</a></div>
 </footer>
 <script src="{prefix}site.js?v={ASSET_VER}"></script>"""
 
@@ -1286,6 +1286,142 @@ def build_returns():
         og_image="og-share.png", page_url="returns/", prefix="../")
 
 
+def build_privacy():
+    body = """<div class="wrap prose">
+  <h1>Privacy Policy</h1>
+  <p><strong>Effective December 11, 2026.</strong> Cade's Liquidation is operated
+  by Gold Hill Sales LLC. This policy explains what information we collect through
+  cadesliquidation.com, our appointment scheduler, and related customer communications,
+  and how we use it.</p>
+  <h2>Information we collect</h2>
+  <ul>
+    <li><strong>Contact and appointment information</strong> you provide, such as your
+    name, cell phone number, email address, the item you want to see, appointment
+    details, and notes.</li>
+    <li><strong>Customer-service information</strong> from calls, texts, emails, forms,
+    purchases, deliveries, returns, and warranty or service questions.</li>
+    <li><strong>Transaction information</strong> needed to complete a sale. Card payments
+    are processed by our payment provider; we do not store full card numbers on this
+    website.</li>
+    <li><strong>Website information</strong>, such as pages visited, device/browser type,
+    and approximate location, collected through cookies and analytics tools to understand
+    and improve the website.</li>
+  </ul>
+  <h2>How we use information</h2>
+  <ul>
+    <li>To respond to questions and provide customer service.</li>
+    <li>To schedule, confirm, remind you about, reschedule, or cancel appointments.</li>
+    <li>To complete purchases, deliveries, returns, and related records.</li>
+    <li>To operate, secure, and improve our website and business.</li>
+    <li>To meet legal, tax, accounting, and safety obligations.</li>
+  </ul>
+  <h2>Text messages</h2>
+  <p>If you provide your cell phone number and agree to receive texts, we may send
+  appointment requests, confirmations, reminders, rescheduling or cancellation notices,
+  and customer-service messages. Message frequency varies. Message and data rates may
+  apply. Reply <strong>STOP</strong> to opt out or <strong>HELP</strong> for help.
+  Consent to receive text messages is not a condition of purchase.</p>
+  <p><strong>Mobile information and text-message opt-in data will not be sold or shared
+  with third parties or affiliates for their marketing or promotional purposes.</strong>
+  We may share information with service providers that help us send messages or operate
+  our systems, only as needed to provide those services.</p>
+  <h2>Sharing information</h2>
+  <p>We do not sell personal information. We may share information with service providers
+  that help us operate the website, scheduler, payments, communications, analytics, and
+  business records; when required by law; to protect our rights, customers, or property;
+  or as part of a sale or transfer of the business.</p>
+  <h2>Cookies and analytics</h2>
+  <p>We use cookies and similar technologies for website functionality and analytics.
+  You can limit cookies through your browser settings, although some website features
+  may not work as intended.</p>
+  <h2>Retention and security</h2>
+  <p>We keep information only as long as reasonably needed for the purposes above,
+  including legal, tax, accounting, and dispute-resolution needs. We use reasonable
+  safeguards, but no website or electronic transmission is completely secure.</p>
+  <h2>Your choices</h2>
+  <p>You may ask us to access, correct, or delete personal information we hold about you,
+  subject to legal and business-record requirements. You may opt out of text messages at
+  any time by replying STOP.</p>
+  <h2>Children</h2>
+  <p>Our website and services are intended for adults and are not directed to children
+  under 13.</p>
+  <h2>Changes</h2>
+  <p>We may update this policy from time to time. The updated version will be posted on
+  this page with a new effective date.</p>
+  <h2>Contact us</h2>
+  <p>Cade's Liquidation / Gold Hill Sales LLC<br>
+  1206 S Adelaide St Suite 7, Normal, IL 61761<br>
+  <a href="tel:+13094344800">(309) 434-4800</a><br>
+  <a href="mailto:contact@cadesliquidation.com">contact@cadesliquidation.com</a></p>
+</div>"""
+    return page_shell(
+        f"Privacy Policy | {PLACEHOLDER_NAME}",
+        "Privacy Policy for Cade's Liquidation, including appointment and text-message privacy.",
+        body, "", og_image="og-share.png", page_url="privacy/", prefix="../")
+
+
+def build_terms():
+    body = """<div class="wrap prose">
+  <h1>Terms &amp; Conditions</h1>
+  <p><strong>Effective December 11, 2026.</strong> These Terms &amp; Conditions apply to
+  cadesliquidation.com, our appointment scheduler, customer communications, and purchases
+  from Cade's Liquidation, operated by Gold Hill Sales LLC. By using the website or
+  scheduler, you agree to these terms.</p>
+  <h2>Products, prices, and availability</h2>
+  <p>Many items are one of a kind and may sell before an appointment. Listings, prices,
+  descriptions, photos, and availability may change or contain errors, and an item is not
+  reserved unless we expressly confirm that it is held for you. Prices do not include
+  applicable sales tax or delivery charges unless stated otherwise.</p>
+  <h2>Appointments</h2>
+  <p>Submitting an appointment request does not guarantee the requested time or hold an
+  item. An appointment is set only after we confirm it. Please arrive on time and let us
+  know as soon as possible if you need to reschedule or cancel. We may reschedule or
+  cancel an appointment when reasonably necessary.</p>
+  <h2>Purchases, delivery, and returns</h2>
+  <p>Delivery is available for a charge where offered. Delivery timing, placement,
+  installation, haul-away, and related services are only included when expressly agreed.
+  Appliance purchases are covered by our <a href="../returns/">14-day money-back
+  guarantee</a> as described on the return policy page. More Deals furniture, decor, and
+  overstock items are not covered by that guarantee unless stated otherwise in writing.
+  Manufacturer warranties, when available, are provided by the manufacturer and are not
+  guaranteed unless the listing says so.</p>
+  <h2>Text-message terms</h2>
+  <p>By providing your cell phone number and checking the consent box in our appointment
+  scheduler, you agree to receive appointment-related and customer-service text messages
+  from Cade's Liquidation, including request updates, confirmations, reminders, and
+  rescheduling or cancellation notices. Message frequency varies. Message and data rates
+  may apply. Reply <strong>STOP</strong> to opt out or <strong>HELP</strong> for help.
+  Consent is not a condition of purchase. Carriers are not liable for delayed or
+  undelivered messages.</p>
+  <h2>Website use</h2>
+  <p>You agree not to misuse the website or scheduler, submit false information, interfere
+  with their operation or security, or use them for unlawful purposes. Website content,
+  photos, logos, and listings may not be copied for commercial use without permission.</p>
+  <h2>Disclaimer and limitation of liability</h2>
+  <p>The website and scheduler are provided on an &ldquo;as is&rdquo; and &ldquo;as
+  available&rdquo; basis. To the fullest extent allowed by law, Cade's Liquidation and
+  Gold Hill Sales LLC are not liable for indirect, incidental, or consequential damages
+  arising from use of the website, scheduler, or text messages. Nothing in these terms
+  limits rights or remedies that cannot be limited under applicable law, or the return
+  rights stated in our return policy.</p>
+  <h2>Privacy</h2>
+  <p>Our <a href="../privacy/">Privacy Policy</a> explains how we collect, use, and share
+  personal information, including mobile numbers and text-message opt-in data.</p>
+  <h2>Governing law and changes</h2>
+  <p>These terms are governed by Illinois law. We may update them from time to time; the
+  updated version will be posted on this page with a new effective date.</p>
+  <h2>Contact us</h2>
+  <p>Cade's Liquidation / Gold Hill Sales LLC<br>
+  1206 S Adelaide St Suite 7, Normal, IL 61761<br>
+  <a href="tel:+13094344800">(309) 434-4800</a><br>
+  <a href="mailto:contact@cadesliquidation.com">contact@cadesliquidation.com</a></p>
+</div>"""
+    return page_shell(
+        f"Terms & Conditions | {PLACEHOLDER_NAME}",
+        "Terms and Conditions for Cade's Liquidation, including appointments and text messages.",
+        body, "", og_image="og-share.png", page_url="terms/", prefix="../")
+
+
 def build_contact():
     cfg = json.load(open(os.path.join(HERE, "config.json")))
     email = cfg.get("email", "contact@cadesliquidation.com")
@@ -1925,11 +2061,13 @@ def main():
                                 more_items, photo_of))
         redirect_stubs[f"listings/{it['listing_id']}.html"] = new_url
     for name in ["about", "faq", "contact", "thankyou", "more", "bundle",
-                 "landlords", "family", "returns"]:
+                 "landlords", "family", "returns", "privacy", "terms"]:
         redirect_stubs[f"{name}.html"] = f"{name}/"
     write(os.path.join(OUT_DIR, "about", "index.html"), build_about())
     write(os.path.join(OUT_DIR, "faq", "index.html"), build_faq())
     write(os.path.join(OUT_DIR, "returns", "index.html"), build_returns())
+    write(os.path.join(OUT_DIR, "privacy", "index.html"), build_privacy())
+    write(os.path.join(OUT_DIR, "terms", "index.html"), build_terms())
     write(os.path.join(OUT_DIR, "contact", "index.html"), build_contact())
     write(os.path.join(OUT_DIR, "landlords", "index.html"), build_landlords())
     write(os.path.join(OUT_DIR, "family", "index.html"), build_family())
@@ -1961,7 +2099,7 @@ def main():
 
     # sitemap.xml (active listings only) + robots.txt
     urls = (["", "about/", "faq/", "contact/", "bundle/", "more/",
-             "landlords/", "family/", "returns/"]
+             "landlords/", "family/", "returns/", "privacy/", "terms/"]
             + [f"guides/{g['slug']}/" for g in GUIDES]
             + [f"listings/{it['listing_id']}/" for it in appliances]
             + [f"listings/{it['listing_id']}/" for it in more_items])
