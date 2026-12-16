@@ -1602,18 +1602,12 @@ def build_delivery_services(draft=True):
 .service-card p{{color:var(--muted);margin:0}}
 .service-price{{font-size:2rem;font-weight:850;color:var(--brand-dark);margin:14px 0 4px}}
 .service-price small{{font-size:.9rem;color:var(--muted);font-weight:700}}
-.service-compare{{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px;margin:20px 0}}
-.service-compare table{{width:100%;border-collapse:collapse;min-width:680px}}
-.service-compare th,.service-compare td{{text-align:left;padding:15px 17px;border-bottom:1px solid var(--line);vertical-align:top}}
-.service-compare th{{background:#eef4fb;color:var(--brand-dark)}}
-.service-compare tr:last-child td{{border-bottom:0}}
-.service-compare .ours{{font-weight:850;color:#137333;white-space:nowrap}}
 .service-list{{display:grid;grid-template-columns:1fr 1fr;gap:14px 34px;margin:18px 0;padding-left:22px}}
 .service-list li{{margin-bottom:4px}}
 .service-note{{background:#eef4fb;border:1px solid #c9ddef;border-radius:14px;padding:18px 20px;margin:22px 0}}
 .service-quote{{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;margin:24px 0 54px;box-shadow:var(--shadow)}}
 .service-quote .contact-form{{max-width:none}}
-@media(max-width:820px){{.service-grid{{grid-template-columns:1fr}}.service-list{{grid-template-columns:1fr}}.service-hero h1{{font-size:2.05rem}}.service-hero{{padding:42px 0 36px}}.service-compare table{{min-width:0;font-size:.86rem}}.service-compare th,.service-compare td{{padding:11px 9px}}.service-compare .ours{{white-space:normal}}}}
+@media(max-width:820px){{.service-grid{{grid-template-columns:1fr}}.service-list{{grid-template-columns:1fr}}.service-hero h1{{font-size:2.05rem}}.service-hero{{padding:42px 0 36px}}}}
 </style>
 {draft_banner}
 <section class="service-hero">
@@ -1670,28 +1664,6 @@ def build_delivery_services(draft=True):
   </div>
 </section>
 
-<section class="wrap service-section">
-  <h2>How the prices compare</h2>
-  <p class="service-intro">Big-box delivery can be cheap when you buy the
-  appliance from that store. These comparisons are for the job we&rsquo;re
-  offering here: standalone pickup, delivery, installation, or haul-away for
-  an item bought somewhere else.</p>
-  <div class="service-compare">
-    <table>
-      <thead><tr><th>Service</th><th>Published local comparison</th><th>Cade&rsquo;s price</th></tr></thead>
-      <tbody>
-        <tr><td>Single furniture piece delivery</td><td>Sherman&rsquo;s: $169.99, no haul-away</td><td class="ours">$139 with pickup</td></tr>
-        <tr><td>Dishwasher installation</td><td>Sherman&rsquo;s: $299.99</td><td class="ours">$179</td></tr>
-        <tr><td>Standalone appliance haul-away</td><td>Dropcurb Bloomington: $109 first item, outdoor pickup</td><td class="ours">$79 garage/curbside</td></tr>
-        <tr><td>Old-unit haul-away added to a job</td><td>Best Buy: $49.99 with replacement delivery</td><td class="ours">$45</td></tr>
-        <tr><td>Return trip / not ready</td><td>Sherman&rsquo;s: $100</td><td class="ours">$75</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="fine-print">Competitor prices checked December 16, 2026. Services
-  and terms differ; retailer delivery prices may require buying the item from
-  that retailer.</p>
-</section>
 
 <section class="wrap service-section">
   <h2>Add-ons</h2>
