@@ -308,6 +308,7 @@ def header(active, prefix=""):
       <a href="{prefix}bundle/" class="{'active' if active == 'bundles' else ''}">Bundles</a>
       <a href="{prefix}more/" class="{'active' if active == 'more' else ''}">More Deals</a>
       <a href="{prefix}landlords/" class="{'active' if active == 'landlords' else ''}">Landlords</a>
+      <a href="{prefix}delivery-install/" class="{'active' if active == 'services' else ''}">Delivery</a>
       <a href="{prefix}about/" class="{'active' if active == 'about' else ''}">About</a>
       <a href="{prefix}faq/" class="{'active' if active == 'faq' else ''}">FAQ</a>
       <a href="{prefix}contact/" class="{'active' if active == 'contact' else ''}">Contact</a>
@@ -339,7 +340,7 @@ def footer(prefix="", fine_print=None):
       {guide_links}
     </nav>
   </div>
-  <div class="wrap footer-small">{small} &middot; {esc(ADDRESS_SHORT)} &middot; <a href="{prefix}family/">Our Family Businesses</a> &middot; <a href="{prefix}privacy/">Privacy Policy</a> &middot; <a href="{prefix}terms/">Terms &amp; Conditions</a></div>
+  <div class="wrap footer-small">{small} &middot; {esc(ADDRESS_SHORT)} &middot; <a href="{prefix}delivery-install/">Delivery &amp; Installation</a> &middot; <a href="{prefix}family/">Our Family Businesses</a> &middot; <a href="{prefix}privacy/">Privacy Policy</a> &middot; <a href="{prefix}terms/">Terms &amp; Conditions</a></div>
 </footer>
 <script src="{prefix}site.js?v={ASSET_VER}"></script>"""
 
@@ -704,7 +705,7 @@ def build_index(items, photo_of, sold):
     <div>
       <strong>Need it delivered?</strong>
       <p><strong>$50 flat</strong> &mdash; delivered to your door anywhere in Bloomington-Normal, IL.</p>
-      <p class="delivery-fine">Outside the area or need installation? Text for a quote &mdash; installation services available for an additional charge. <a href="guides/delivery/" class="delivery-link">Delivery details &rarr;</a></p>
+      <p class="delivery-fine">Bought an appliance or large furniture piece somewhere else? Pickup + delivery starts at $139, delivery + basic hookup at $159, and install-only at $99. <a href="delivery-install/" class="delivery-link">See delivery &amp; install pricing &rarr;</a></p>
     </div>
     <a class="btn btn-call" href="{delivery_href}">Text Cade for a quote</a>
   </div>
@@ -1578,6 +1579,199 @@ def build_landlords():
         og_image="og-share.png", page_url="landlords/", prefix="../")
 
 
+def build_delivery_services(draft=True):
+    cfg = json.load(open(os.path.join(HERE, "config.json")))
+    email = cfg.get("email", "contact@cadesliquidation.com")
+    draft_banner = ('<div class="service-draft">Draft preview &mdash; not live yet</div>'
+                    if draft else "")
+    form_action = "#" if draft else f"https://formsubmit.co/{esc(email)}"
+    body = f"""<style>
+.service-draft{{background:#fff3cd;color:#664d03;text-align:center;font-weight:800;padding:10px 16px}}
+.service-hero{{background:linear-gradient(135deg,#0d4f96 0%,#082f5c 100%);color:#fff;padding:58px 0 48px}}
+.service-hero h1{{font-size:2.7rem;line-height:1.08;margin:0 0 14px;max-width:820px}}
+.service-hero p{{font-size:1.18rem;color:rgba(255,255,255,.9);max-width:760px}}
+.service-price-line{{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}}
+.service-price-line span{{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:9px 14px;font-weight:750}}
+.service-section{{padding:38px 20px 8px}}
+.service-section h2{{font-size:1.65rem;margin:0 0 8px}}
+.service-intro{{color:var(--muted);max-width:780px}}
+.service-grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0}}
+.service-card{{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}}
+.service-card.featured{{border:2px solid var(--accent)}}
+.service-card h3{{margin:0 0 8px;font-size:1.08rem}}
+.service-card p{{color:var(--muted);margin:0}}
+.service-price{{font-size:2rem;font-weight:850;color:var(--brand-dark);margin:14px 0 4px}}
+.service-price small{{font-size:.9rem;color:var(--muted);font-weight:700}}
+.service-compare{{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:16px;margin:20px 0}}
+.service-compare table{{width:100%;border-collapse:collapse;min-width:680px}}
+.service-compare th,.service-compare td{{text-align:left;padding:15px 17px;border-bottom:1px solid var(--line);vertical-align:top}}
+.service-compare th{{background:#eef4fb;color:var(--brand-dark)}}
+.service-compare tr:last-child td{{border-bottom:0}}
+.service-compare .ours{{font-weight:850;color:#137333;white-space:nowrap}}
+.service-list{{display:grid;grid-template-columns:1fr 1fr;gap:14px 34px;margin:18px 0;padding-left:22px}}
+.service-list li{{margin-bottom:4px}}
+.service-note{{background:#eef4fb;border:1px solid #c9ddef;border-radius:14px;padding:18px 20px;margin:22px 0}}
+.service-quote{{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;margin:24px 0 54px;box-shadow:var(--shadow)}}
+.service-quote .contact-form{{max-width:none}}
+@media(max-width:820px){{.service-grid{{grid-template-columns:1fr}}.service-list{{grid-template-columns:1fr}}.service-hero h1{{font-size:2.05rem}}.service-hero{{padding:42px 0 36px}}.service-compare table{{min-width:0;font-size:.86rem}}.service-compare th,.service-compare td{{padding:11px 9px}}.service-compare .ours{{white-space:normal}}}}
+</style>
+{draft_banner}
+<section class="service-hero">
+  <div class="wrap">
+    <p class="eyebrow">Bloomington-Normal delivery &amp; installation</p>
+    <h1>Bought it somewhere else? We&rsquo;ll pick it up, deliver it, and hook it up.</h1>
+    <p>Flat local pricing for appliances and large furniture bought anywhere &mdash;
+    Facebook Marketplace, another store, or moving from one home to another.
+    Pickup, in-home placement, basic hookup, and old-unit haul-away in one trip.</p>
+    <div class="service-price-line">
+      <span>Pickup + delivery from $139</span>
+      <span>Delivery + hookup from $159</span>
+      <span>Install-only from $99</span>
+    </div>
+  </div>
+</section>
+
+<section class="wrap service-section">
+  <h2>Flat local pricing</h2>
+  <p class="service-intro">Prices cover Bloomington-Normal with ground-floor or
+  easy access. Send photos first and we&rsquo;ll confirm the exact price before
+  booking &mdash; no hourly meter running.</p>
+  <div class="service-grid">
+    <article class="service-card">
+      <h3>Pickup + delivery</h3>
+      <div class="service-price">$139</div>
+      <p>One appliance or large furniture piece picked up, delivered, and placed
+      inside the home.</p>
+    </article>
+    <article class="service-card featured">
+      <h3>Delivery + basic hookup</h3>
+      <div class="service-price">$159</div>
+      <p>Pickup, delivery, placement, leveling, connection to existing hookups,
+      and a basic operation test.</p>
+    </article>
+    <article class="service-card">
+      <h3>Washer &amp; dryer pair</h3>
+      <div class="service-price">$229</div>
+      <p>Pair pickup, delivery, placement, and basic hookup to existing
+      water, drain, electric, and vent connections.</p>
+    </article>
+    <article class="service-card">
+      <h3>Install-only</h3>
+      <div class="service-price">$99</div>
+      <p>Washer, electric dryer, refrigerator, freezer, or electric range
+      already in place and ready to connect.</p>
+    </article>
+    <article class="service-card">
+      <h3>Dishwasher replacement</h3>
+      <div class="service-price">$179</div>
+      <p>Install-only replacement using existing plumbing, electrical, drain,
+      and cabinet opening.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap service-section">
+  <h2>How the prices compare</h2>
+  <p class="service-intro">Big-box delivery can be cheap when you buy the
+  appliance from that store. These comparisons are for the job we&rsquo;re
+  offering here: standalone pickup, delivery, installation, or haul-away for
+  an item bought somewhere else.</p>
+  <div class="service-compare">
+    <table>
+      <thead><tr><th>Service</th><th>Published local comparison</th><th>Cade&rsquo;s price</th></tr></thead>
+      <tbody>
+        <tr><td>Single furniture piece delivery</td><td>Sherman&rsquo;s: $169.99, no haul-away</td><td class="ours">$139 with pickup</td></tr>
+        <tr><td>Dishwasher installation</td><td>Sherman&rsquo;s: $299.99</td><td class="ours">$179</td></tr>
+        <tr><td>Standalone appliance haul-away</td><td>Dropcurb Bloomington: $109 first item, outdoor pickup</td><td class="ours">$79 garage/curbside</td></tr>
+        <tr><td>Old-unit haul-away added to a job</td><td>Best Buy: $49.99 with replacement delivery</td><td class="ours">$45</td></tr>
+        <tr><td>Return trip / not ready</td><td>Sherman&rsquo;s: $100</td><td class="ours">$75</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine-print">Competitor prices checked December 16, 2026. Services
+  and terms differ; retailer delivery prices may require buying the item from
+  that retailer.</p>
+</section>
+
+<section class="wrap service-section">
+  <h2>Add-ons</h2>
+  <ul class="service-list">
+    <li><strong>Old-unit haul-away:</strong> $45 when added to delivery or install</li>
+    <li><strong>Standalone haul-away:</strong> $79 garage/curbside, $99 from inside</li>
+    <li><strong>Additional piece:</strong> $49 at the same pickup and delivery stops</li>
+    <li><strong>Stairs:</strong> $25 per flight after ground-floor access</li>
+    <li><strong>Gas reconnection:</strong> +$49 to an existing line with accessible shutoff; new flex line extra</li>
+    <li><strong>Door reversal:</strong> $39</li>
+    <li><strong>Outside Bloomington-Normal:</strong> quoted by distance before booking</li>
+    <li><strong>Return trip:</strong> $75 if the item, access, or hookups are not ready</li>
+  </ul>
+
+  <div class="service-note">
+    <strong>Basic hookup means existing connections.</strong>
+    We connect, level, and test using working water, drain, electric, and vent
+    hookups already in place. New hoses, cords, vents, and flex lines are extra
+    or can be supplied new by the customer. We do not run new plumbing,
+    electrical circuits, gas lines, or vent ducting, and we do not modify
+    cabinets or counters.
+  </div>
+
+  <h2>How booking works</h2>
+  <div class="steps">
+    <div class="step"><span class="step-n">1</span><div><strong>Send photos</strong><p>Text photos of the item, pickup access, delivery access, stairs, doorways, and existing hookups.</p></div></div>
+    <div class="step"><span class="step-n">2</span><div><strong>Get one flat price</strong><p>We confirm the total before booking. A deposit may be required for standalone pickup jobs.</p></div></div>
+    <div class="step"><span class="step-n">3</span><div><strong>We handle the heavy part</strong><p>Pickup, transport, in-home placement, basic hookup, testing, and optional haul-away.</p></div></div>
+  </div>
+</section>
+
+<section class="wrap service-section">
+  <div class="service-quote">
+    <h2>Get a delivery or install quote</h2>
+    <p>Tell us what needs moved or installed and where it is going. Prefer to
+    text? Call or text <a data-config-href="phoneHref" hidden><span data-config="phone"></span></a>
+    and send photos for the fastest quote.</p>
+    <form class="contact-form" action="{form_action}" method="POST">
+      <input type="hidden" name="_subject" value="Delivery / install quote request &mdash; Cade&apos;s Liquidation">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="{SITE_URL}/thankyou/">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="form-row">
+        <div class="form-field"><label for="svc-name">Name</label><input id="svc-name" name="name" required autocomplete="name"></div>
+        <div class="form-field"><label for="svc-phone">Phone</label><input id="svc-phone" name="phone" type="tel" required autocomplete="tel"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label for="svc-service">Service needed</label>
+          <select id="svc-service" name="service">
+            <option>Pickup + delivery</option>
+            <option>Delivery + basic hookup</option>
+            <option>Install-only</option>
+            <option>Large furniture moving</option>
+            <option>Old-unit haul-away</option>
+            <option>Landlord / property-manager job</option>
+          </select>
+        </div>
+        <div class="form-field"><label for="svc-item">Item</label><input id="svc-item" name="item" required placeholder="e.g. French-door refrigerator"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label for="svc-pickup">Pickup location</label><input id="svc-pickup" name="pickup_location" placeholder="Town or store"></div>
+        <div class="form-field"><label for="svc-delivery">Delivery location</label><input id="svc-delivery" name="delivery_location" required placeholder="Town"></div>
+      </div>
+      <div class="form-field"><label for="svc-details">Details</label>
+        <textarea id="svc-details" name="details" rows="4" required placeholder="Stairs, tight doorways, hookup type, old unit to haul away, timing"></textarea>
+      </div>
+      <button class="btn btn-call btn-lg" type="submit">Request my quote</button>
+    </form>
+  </div>
+</section>"""
+    return page_shell(
+        f"Appliance Delivery, Moving & Installation | {PLACEHOLDER_NAME}",
+        "Flat-rate appliance and large-furniture pickup, delivery, placement, "
+        "basic hookup, installation, and haul-away in Bloomington-Normal, IL.",
+        body, "services", og_image="og-share.png",
+        page_url="delivery-install/", prefix="../", noindex=draft)
+
+
+
 def build_family():
     body = f"""<div class="wrap prose">
   <h1>Our family businesses</h1>
@@ -2061,7 +2255,7 @@ def main():
                                 more_items, photo_of))
         redirect_stubs[f"listings/{it['listing_id']}.html"] = new_url
     for name in ["about", "faq", "contact", "thankyou", "more", "bundle",
-                 "landlords", "family", "returns", "privacy", "terms"]:
+                 "landlords", "delivery-install", "family", "returns", "privacy", "terms"]:
         redirect_stubs[f"{name}.html"] = f"{name}/"
     write(os.path.join(OUT_DIR, "about", "index.html"), build_about())
     write(os.path.join(OUT_DIR, "faq", "index.html"), build_faq())
@@ -2070,6 +2264,8 @@ def main():
     write(os.path.join(OUT_DIR, "terms", "index.html"), build_terms())
     write(os.path.join(OUT_DIR, "contact", "index.html"), build_contact())
     write(os.path.join(OUT_DIR, "landlords", "index.html"), build_landlords())
+    write(os.path.join(OUT_DIR, "delivery-install", "index.html"),
+          build_delivery_services(draft=False))
     write(os.path.join(OUT_DIR, "family", "index.html"), build_family())
     write(os.path.join(OUT_DIR, "thankyou", "index.html"), build_thankyou())
     write(os.path.join(OUT_DIR, "more", "index.html"),
@@ -2099,7 +2295,7 @@ def main():
 
     # sitemap.xml (active listings only) + robots.txt
     urls = (["", "about/", "faq/", "contact/", "bundle/", "more/",
-             "landlords/", "family/", "returns/", "privacy/", "terms/"]
+             "landlords/", "delivery-install/", "family/", "returns/", "privacy/", "terms/"]
             + [f"guides/{g['slug']}/" for g in GUIDES]
             + [f"listings/{it['listing_id']}/" for it in appliances]
             + [f"listings/{it['listing_id']}/" for it in more_items])
