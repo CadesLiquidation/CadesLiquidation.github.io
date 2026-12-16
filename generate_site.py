@@ -704,7 +704,7 @@ def build_index(items, photo_of, sold):
   <div class="delivery-band">
     <div>
       <strong>Need it delivered?</strong>
-      <p><strong>$50 flat</strong> &mdash; delivered to your door anywhere in Bloomington-Normal, IL.</p>
+      <p><strong>$50 flat</strong> &mdash; delivery to your door anywhere in Bloomington-Normal, IL on appliances bought from Cade&rsquo;s Liquidation.</p>
       <p class="delivery-fine">Bought an appliance or large furniture piece somewhere else? Pickup + delivery starts at $139, delivery + basic hookup at $159, and install-only at $99. <a href="delivery-install/" class="delivery-link">See delivery &amp; install pricing &rarr;</a></p>
     </div>
     <a class="btn btn-call" href="{delivery_href}">Text Cade for a quote</a>
@@ -1210,9 +1210,11 @@ def build_faq():
          "isn't right, let us know within 14 days and we'll make it right. "
          '<a href="../returns/">Read the full return policy &rarr;</a>'),
         ("Do you deliver?",
-         "Yes — $50 flat delivery to your door anywhere in Bloomington-Normal, IL. "
-         "Outside the area, contact us for a quote. Installation services are also "
-         "available for an additional charge — ask for pricing."),
+         "Yes — delivery is $50 flat to your door anywhere in Bloomington-Normal, IL "
+         "on appliances bought from Cade's Liquidation. Outside the area, contact us "
+         "for a quote. Bought an appliance or large furniture piece somewhere else? "
+         "Pickup + delivery starts at $139 and install-only at $99 — "
+         '<a href="../delivery-install/">see delivery &amp; install pricing &rarr;</a>'),
         ("Does sales tax apply?",
          "Yes, sales tax applies to all purchases."),
         ("What does \"scratch-and-dent\" mean?",

@@ -387,20 +387,23 @@ GUIDES = [
         "slug": "delivery",
         "title": "Delivery & Service Area | Cade's Liquidation",
         "h1": "Delivery & service area",
-        "meta": ("$50 flat-rate appliance delivery to your door in Bloomington-Normal, IL. "
-                 "Quotes for surrounding areas, plus installation services \u2014 Cade's Liquidation."),
+        "meta": ("$50 flat-rate delivery in Bloomington-Normal, IL on appliances bought "
+                 "from Cade's Liquidation, plus pickup, delivery, and installation for "
+                 "appliances bought elsewhere."),
         "category": None,
         "intro": (
-            "<p>You found the appliance. Now let's get it to your house. Delivery is "
-            "simple: <strong>$50 flat, delivered to your door anywhere in "
-            "Bloomington-Normal, IL.</strong></p>"
+            "<p>You found the appliance. Now let's get it to your house. Delivery on "
+            "appliances bought from Cade's Liquidation is simple: <strong>$50 flat, "
+            "delivered to your door anywhere in Bloomington-Normal, IL.</strong> "
+            "Bought an appliance or large furniture piece somewhere else? "
+            "<a href=\"../../delivery-install/\">Pickup + delivery starts at $139.</a></p>"
         ),
         "sections": [
             ("How delivery works",
              "<ol>"
              "<li><strong>Pick your appliance</strong> \u2014 browse the catalog and text or call to claim it.</li>"
              "<li><strong>Schedule a time</strong> \u2014 we'll find a delivery window that works for you.</li>"
-             "<li><strong>We bring it to your door</strong> \u2014 $50 flat within Bloomington-Normal, IL.</li>"
+             "<li><strong>We bring it to your door</strong> \u2014 $50 flat within Bloomington-Normal, IL on appliances bought from us.</li>"
              "</ol>"),
             ("Outside Bloomington-Normal?",
              "<p>No problem \u2014 we deliver to surrounding communities all the time. "
@@ -408,10 +411,11 @@ GUIDES = [
              "move with fuel prices, so we quote each trip individually rather than "
              "posting a rate that goes stale.)</p>"),
             ("Installation services",
-             "<p>Need it hooked up, not just dropped off? <strong>Installation services "
-             "are available for an additional charge</strong> \u2014 dishwashers, "
-             "ranges, over-the-range microwaves, and more. Text for pricing; we'll "
-             "tell you straight whether your setup is simple or complicated before "
+             "<p>Need it hooked up, not just dropped off? <strong>Basic installation "
+             "starts at $99</strong> for washers, electric dryers, refrigerators, "
+             "freezers, and electric ranges, with dishwasher replacement at $179. "
+             "<a href=\"../../delivery-install/\">See delivery &amp; install pricing</a> "
+             "or text photos of your setup and we'll confirm the exact price before "
              "you commit to anything.</p>"),
             ("Prefer to pick up?",
              "<p>You're welcome to come see everything in person first \u2014 the "
