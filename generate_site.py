@@ -50,7 +50,7 @@ FILTERS = ["All", "Washers", "Dryers", "Refrigerators", "Ranges",
 NON_APPLIANCE_CATS = {"Furniture", "Home Decor", "Overstock"}
 
 # Bump when styles.css / site.js change so browsers fetch the fresh files
-ASSET_VER = "65"
+ASSET_VER = "66"
 
 # Canonical public URL of the site (used for share tags, sitemap, schema)
 SITE_URL = "https://cadesliquidation.com"
@@ -415,6 +415,8 @@ def card_html(item, photo_file, prefix="", sold_badge=False):
                 + (f'<span class="stock-badge{" stock-badge-low" if sold_badge else ""}">Stock photo &mdash; not the actual unit</span>'
                    if stock else "")
                 + ('<span class="sold-badge">SOLD</span>' if sold_badge else "")
+                + ('<span class="pending-badge">PENDING</span>'
+                   if item.get("pending") and not sold_badge else "")
                 + drop_badge
                 + "</div>")
     return f"""<article class="card" data-cats="{cats}" data-fuel="{item.get('fuel') or ''}" data-color="{item.get('color') or ''}">
@@ -443,6 +445,7 @@ def more_card_html(item, photo_file, description, prefix=""):
   <a href="{prefix}listings/{item['listing_id']}/" class="card-link">
     <div class="card-img">
       <img src="{prefix}images/{esc(photo_file)}?v={ASSET_VER}" alt="{esc(item['title'])}" loading="lazy">
+      {'<span class="pending-badge">PENDING</span>' if item.get("pending") else ""}
     </div>
     <div class="card-body">
       <span class="badge">{esc(item['category'])}</span>
@@ -818,6 +821,10 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
     sold_banner = ('<div class="sold-banner">This item has sold &mdash; '
                    '<a href="../../">browse the current catalog</a></div>'
                    if sold else "")
+    pending_banner = ('<div class="pending-banner">Sale pending &mdash; someone is '
+                      'coming to look at this one. Text Cade to get in line if '
+                      'it falls through.</div>'
+                      if item.get("pending") and not sold else "")
     one_only = ("" if sold else
                 '<p class="one-only">Multiple available &mdash; same model, dents in different spots.</p>'
                 if item.get("multi") else
@@ -849,7 +856,7 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
     </div>""")
     body = f"""<div class="wrap detail">
   <p class="breadcrumb"><a href="../../">&larr; Back to catalog</a></p>
-  {sold_banner}
+  {sold_banner}{pending_banner}
   {gallery}
   <div class="detail-info">
     <span class="badge">{esc(item['category'])}</span>
@@ -971,6 +978,10 @@ def build_more_detail(item, descriptions, photo_files, more_items, photo_of):
     sold_banner = ('<div class="sold-banner">This item has sold &mdash; '
                    '<a href="../../more/">browse more deals</a></div>'
                    if sold else "")
+    pending_banner = ('<div class="pending-banner">Sale pending &mdash; someone is '
+                      'coming to look at this one. Text Cade to get in line if '
+                      'it falls through.</div>'
+                      if item.get("pending") and not sold else "")
     ask_body = urllib.parse.quote(
         f"Hi Cade, is this still available? {item['title']} ({item['price']})")
     ask_href = f"sms:{SMS_PHONE}?&body={ask_body}"
@@ -988,7 +999,7 @@ def build_more_detail(item, descriptions, photo_files, more_items, photo_of):
     </div>""")
     body = f"""<div class="wrap detail">
   <p class="breadcrumb"><a href="../../more/">&larr; Back to More Deals</a></p>
-  {sold_banner}
+  {sold_banner}{pending_banner}
   {gallery}
   <div class="detail-info">
     <span class="badge">{esc(item['category'])}</span>
