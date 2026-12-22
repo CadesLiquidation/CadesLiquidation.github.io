@@ -407,7 +407,9 @@ def card_html(item, photo_file, prefix="", sold_badge=False):
     cats = " ".join(filter_keys(item["category"]))
     stock = photo_file in STOCK_PHOTOS
     dropped = (item.get("prev_price_num") or 0) > (item.get("price_num") or 0)
-    drop_badge = ('<span class="drop-badge">Price drop</span>' if dropped and not sold_badge else "")
+    # Pending wins: no price-drop tag alongside the PENDING badge (they overlap).
+    drop_badge = ('<span class="drop-badge">Price drop</span>'
+                  if dropped and not sold_badge and not item.get("pending") else "")
     drop_line = (f'<p class="price-drop">was {esc(item["prev_price"])}</p>'
                  if dropped and not sold_badge else "")
     img_html = (f'<div class="card-img{" stock-photo" if stock else ""}">'
