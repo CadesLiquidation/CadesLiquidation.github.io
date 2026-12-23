@@ -50,7 +50,7 @@ FILTERS = ["All", "Washers", "Dryers", "Refrigerators", "Ranges",
 NON_APPLIANCE_CATS = {"Furniture", "Home Decor", "Overstock"}
 
 # Bump when styles.css / site.js change so browsers fetch the fresh files
-ASSET_VER = "67"
+ASSET_VER = "68"
 
 # Canonical public URL of the site (used for share tags, sitemap, schema)
 SITE_URL = "https://cadesliquidation.com"
@@ -1459,6 +1459,19 @@ def build_contact():
       <span>{esc(ADDRESS_SHORT)} &mdash; by appointment only</span>
     </a>
   </div>
+  <h2>Find us</h2>
+  <p><strong>By appointment only</strong> &mdash; back parking lot, Suite 7,
+  behind Popejoy. {esc(ADDRESS_SHORT)} 61761. Book a viewing above
+  before heading over so we&rsquo;re there to meet you.</p>
+  <div class="contact-map">
+    <iframe title="Map to Cade's Liquidation, 1206 S Adelaide St Suite 7, Normal, IL"
+      src="https://www.google.com/maps?q=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761&amp;output=embed"
+      loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+      allowfullscreen></iframe>
+  </div>
+  <p class="contact-map-actions">
+    <a class="btn btn-fb" href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">Get directions</a>
+  </p>
   <h2>Send a message</h2>
   <form class="contact-form" action="https://formsubmit.co/{esc(email)}" method="POST">
     <input type="hidden" name="_subject" value="New contact form message &mdash; Cade&apos;s Liquidation">
