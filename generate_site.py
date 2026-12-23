@@ -50,7 +50,7 @@ FILTERS = ["All", "Washers", "Dryers", "Refrigerators", "Ranges",
 NON_APPLIANCE_CATS = {"Furniture", "Home Decor", "Overstock"}
 
 # Bump when styles.css / site.js change so browsers fetch the fresh files
-ASSET_VER = "66"
+ASSET_VER = "67"
 
 # Canonical public URL of the site (used for share tags, sitemap, schema)
 SITE_URL = "https://cadesliquidation.com"
@@ -1856,6 +1856,7 @@ def build_bundle(items, photo_of, descriptions):
         "photo": f"{photo_of[it['listing_id']][0]}?v={ASSET_VER}",
         "retail": RETAIL_PRICES.get(it["listing_id"]),
         "fuel": it.get("fuel"),
+        "pending": bool(it.get("pending")),
         "color": it.get("color"),
         "description": descriptions.get(it["listing_id"], ""),
         "condition": ("Scratch & Dent"

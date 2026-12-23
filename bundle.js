@@ -64,6 +64,7 @@
       '" aria-pressed="' + sel + '">' +
       '<span class="bcard-check" aria-hidden="true">\u2713</span>' +
       '<span class="bcard-img"><img src="/images/' + it.photo + '" alt="" loading="lazy"></span>' +
+      (it.pending ? '<span class="pending-badge">PENDING</span>' : "") +
       '<span class="badge">' + escapeHTML(it.category) + "</span>" +
       '<span class="bcard-title">' + escapeHTML(it.title) + "</span>" +
       retail +
@@ -144,6 +145,7 @@
     priceHtml += '<span class="price">' + escapeHTML(it.price) + "</span>";
     detailsModal.querySelector(".bmodal-price").innerHTML = priceHtml;
     detailsModal.querySelector(".bmodal-meta").textContent =
+      (it.pending ? "Sale pending \u2014 someone is coming to look at this one. " : "") +
       it.condition + (it.fuel ? " \u00b7 " + it.fuel : "");
     detailsModal.querySelector(".bmodal-desc").innerHTML =
       escapeHTML(it.description || "No additional details yet \u2014 text Cade with questions.")
@@ -174,7 +176,9 @@
   }
 
   function bundleMessage(list, subtotal, tier, discount, total) {
-    var lines = list.map(function (it) { return "- " + it.title + " (" + it.price + ")"; });
+    var lines = list.map(function (it) {
+      return "- " + it.title + " (" + it.price + ")" + (it.pending ? " (PENDING)" : "");
+    });
     var msg = "Hi Cade! I'd like this bundle from " + SITE + ":\n" + lines.join("\n") +
       "\nSubtotal: " + money(subtotal);
     if (tier) msg += ", bundle discount (" + tier.discountPct + "%): -" + money(discount);
@@ -198,7 +202,8 @@
 
     var itemsHTML = list.map(function (it) {
       return '<li><img src="/images/' + it.photo + '" alt="">' +
-        '<span class="bitem-title">' + escapeHTML(it.title) + "</span>" +
+        '<span class="bitem-title">' + escapeHTML(it.title) +
+        (it.pending ? ' <span class="bitem-pending">PENDING</span>' : "") + "</span>" +
         '<span class="bitem-price">' + escapeHTML(it.price) + "</span>" +
         '<button class="bremove" data-id="' + it.id + '" aria-label="Remove">&times;</button></li>';
     }).join("");
