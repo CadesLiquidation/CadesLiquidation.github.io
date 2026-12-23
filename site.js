@@ -251,7 +251,42 @@
     });
   }
 
+  function initDirectionsChooser() {
+    var chooser = document.getElementById("dir-chooser");
+    var links = document.querySelectorAll(".directions-link");
+    if (!chooser || !links.length) return;
+    var lastFocused = null;
+    function open(link) {
+      lastFocused = link;
+      chooser.removeAttribute("hidden");
+      document.body.style.overflow = "hidden";
+      var first = chooser.querySelector(".dir-option");
+      if (first) first.focus();
+    }
+    function close() {
+      chooser.setAttribute("hidden", "");
+      document.body.style.overflow = "";
+      if (lastFocused) lastFocused.focus();
+    }
+    links.forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        // Let modified clicks (new tab/window) use the Google Maps href.
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        open(link);
+      });
+    });
+    chooser.addEventListener("click", function (e) {
+      if (e.target.hasAttribute("data-dir-close") ||
+          e.target.classList.contains("dir-option")) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !chooser.hasAttribute("hidden")) close();
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initDirectionsChooser();
     initFilters();
     initCatTiles();
     initGallery();

@@ -50,7 +50,7 @@ FILTERS = ["All", "Washers", "Dryers", "Refrigerators", "Ranges",
 NON_APPLIANCE_CATS = {"Furniture", "Home Decor", "Overstock"}
 
 # Bump when styles.css / site.js change so browsers fetch the fresh files
-ASSET_VER = "68"
+ASSET_VER = "69"
 
 # Canonical public URL of the site (used for share tags, sitemap, schema)
 SITE_URL = "https://cadesliquidation.com"
@@ -340,8 +340,20 @@ def footer(prefix="", fine_print=None):
       {guide_links}
     </nav>
   </div>
-  <div class="wrap footer-small">{small} &middot; <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">{esc(ADDRESS_SHORT)}</a> &middot; <a href="{prefix}delivery-install/">Delivery &amp; Installation</a> &middot; <a href="{prefix}family/">Our Family Businesses</a> &middot; <a href="{prefix}privacy/">Privacy Policy</a> &middot; <a href="{prefix}terms/">Terms &amp; Conditions</a></div>
+  <div class="wrap footer-small">{small} &middot; <a class="directions-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">{esc(ADDRESS_SHORT)}</a> &middot; <a href="{prefix}delivery-install/">Delivery &amp; Installation</a> &middot; <a href="{prefix}family/">Our Family Businesses</a> &middot; <a href="{prefix}privacy/">Privacy Policy</a> &middot; <a href="{prefix}terms/">Terms &amp; Conditions</a></div>
 </footer>
+<div class="dir-chooser" id="dir-chooser" hidden>
+  <div class="dir-chooser-backdrop" data-dir-close></div>
+  <div class="dir-chooser-card" role="dialog" aria-modal="true" aria-labelledby="dir-chooser-title">
+    <button type="button" class="dir-chooser-x" data-dir-close aria-label="Close">&times;</button>
+    <h2 id="dir-chooser-title">Get directions</h2>
+    <p class="dir-chooser-addr">{esc(ADDRESS_SHORT)} 61761<br>{esc(ADDRESS_NOTE)} &middot; by appointment only</p>
+    <a class="dir-option" href="https://maps.apple.com/?daddr=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761&amp;dirflg=d" target="_blank" rel="noopener">Apple Maps</a>
+    <a class="dir-option" href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">Google Maps</a>
+    <a class="dir-option" href="https://waze.com/ul?q=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761&amp;navigate=yes" target="_blank" rel="noopener">Waze</a>
+    <button type="button" class="dir-cancel" data-dir-close>Cancel</button>
+  </div>
+</div>
 <script src="{prefix}site.js?v={ASSET_VER}"></script>"""
 
 
@@ -698,7 +710,7 @@ def build_index(items, photo_of, sold):
       <p>Our warehouse is stocked with washers, dryers, refrigerators, ranges and more
       &mdash; all inspected and priced to move.</p>
       <p class="appt-note">{esc(APPT_NOTE)}</p>
-      <p class="visit-address"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">{esc(ADDRESS_SHORT)} &mdash; get directions</a><br>{esc(ADDRESS_NOTE)}</p>
+      <p class="visit-address"><a class="directions-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">{esc(ADDRESS_SHORT)} &mdash; get directions</a><br>{esc(ADDRESS_NOTE)}</p>
       <div class="hero-cta" style="margin-top:16px">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text: <span data-config="phone"></span></a>
       </div>
@@ -1101,7 +1113,7 @@ def build_about(prefix="../"):
   </ul>
   <h2>How buying works</h2>
   <p>Browse the catalog, find something you like, and get in touch. <strong>{esc(APPT_NOTE)}</strong>
-  We&rsquo;re located at <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">{esc(ADDRESS_SHORT)}</a> (back parking lot, Suite 7, behind Popejoy).
+  We&rsquo;re located at <a class="directions-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">{esc(ADDRESS_SHORT)}</a> (back parking lot, Suite 7, behind Popejoy).
   Every sale includes our 14-day money-back guarantee. Delivery is available for a charge, and sales tax
   applies. Serving <span data-config="serviceArea">{esc(PLACEHOLDER_AREA)}</span> and
   surrounding areas.</p>
@@ -1470,7 +1482,7 @@ def build_contact():
       allowfullscreen></iframe>
   </div>
   <p class="contact-map-actions">
-    <a class="btn btn-fb" href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">Get directions</a>
+    <a class="btn btn-fb directions-link" href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">Get directions</a>
   </p>
   <h2>Send a message</h2>
   <form class="contact-form" action="https://formsubmit.co/{esc(email)}" method="POST">

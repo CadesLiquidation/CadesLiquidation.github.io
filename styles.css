@@ -737,3 +737,42 @@ a.contact-card:hover { border-color: var(--brand); }
 .pending-badge { position: absolute; top: 10px; left: 10px; background: #ea580c; color: #fff; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; padding: 5px 10px; border-radius: 6px; }
 .pending-banner { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; border-radius: 12px; padding: 14px 18px; font-weight: 700; margin-bottom: 18px; }
 .bitem-pending { color: #ea580c; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.06em; }
+
+/* ===== Directions app chooser ===== */
+.dir-chooser { position: fixed; inset: 0; z-index: 1000; }
+.dir-chooser[hidden] { display: none; }
+.dir-chooser-backdrop { position: absolute; inset: 0; background: rgba(10, 25, 47, 0.55); }
+.dir-chooser-card {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: var(--surface); border-radius: 16px 16px 0 0;
+  padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 30px rgba(15, 30, 50, 0.25);
+}
+.dir-chooser-card h2 { margin: 0 36px 4px 0; font-size: 1.3rem; color: var(--brand-dark); }
+.dir-chooser-addr { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
+.dir-chooser-x {
+  position: absolute; top: 10px; right: 12px; width: 38px; height: 38px;
+  border: 0; border-radius: 50%; background: var(--bg); color: var(--muted);
+  font-size: 1.4rem; line-height: 1; cursor: pointer;
+}
+.dir-option {
+  display: block; padding: 15px 16px; margin-bottom: 10px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--ink);
+  font-weight: 700; font-size: 1.05rem; text-decoration: none;
+}
+.dir-option:hover, .dir-option:focus { border-color: var(--brand); color: var(--brand-dark); background: #eef4fb; }
+.dir-cancel {
+  display: block; width: 100%; padding: 13px 16px; margin-top: 2px;
+  border: 0; border-radius: 12px; background: var(--bg); color: var(--muted);
+  font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit;
+}
+.dir-cancel:hover, .dir-cancel:focus { color: var(--ink); }
+@media (min-width: 641px) {
+  .dir-chooser-card {
+    left: 50%; right: auto; bottom: auto; top: 50%;
+    width: 380px; max-width: calc(100vw - 40px);
+    transform: translate(-50%, -50%);
+    border-radius: 16px; padding: 24px 22px 20px;
+  }
+}
