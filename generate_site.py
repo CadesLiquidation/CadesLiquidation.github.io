@@ -340,7 +340,7 @@ def footer(prefix="", fine_print=None):
       {guide_links}
     </nav>
   </div>
-  <div class="wrap footer-small">{small} &middot; {esc(ADDRESS_SHORT)} &middot; <a href="{prefix}delivery-install/">Delivery &amp; Installation</a> &middot; <a href="{prefix}family/">Our Family Businesses</a> &middot; <a href="{prefix}privacy/">Privacy Policy</a> &middot; <a href="{prefix}terms/">Terms &amp; Conditions</a></div>
+  <div class="wrap footer-small">{small} &middot; <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">{esc(ADDRESS_SHORT)}</a> &middot; <a href="{prefix}delivery-install/">Delivery &amp; Installation</a> &middot; <a href="{prefix}family/">Our Family Businesses</a> &middot; <a href="{prefix}privacy/">Privacy Policy</a> &middot; <a href="{prefix}terms/">Terms &amp; Conditions</a></div>
 </footer>
 <script src="{prefix}site.js?v={ASSET_VER}"></script>"""
 
@@ -698,7 +698,7 @@ def build_index(items, photo_of, sold):
       <p>Our warehouse is stocked with washers, dryers, refrigerators, ranges and more
       &mdash; all inspected and priced to move.</p>
       <p class="appt-note">{esc(APPT_NOTE)}</p>
-      <p class="visit-address">{esc(ADDRESS_SHORT)}<br>{esc(ADDRESS_NOTE)}</p>
+      <p class="visit-address"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">{esc(ADDRESS_SHORT)} &mdash; get directions</a><br>{esc(ADDRESS_NOTE)}</p>
       <div class="hero-cta" style="margin-top:16px">
         <a class="btn btn-call btn-lg" data-config-href="phoneHref" hidden>Call or text: <span data-config="phone"></span></a>
       </div>
@@ -1101,7 +1101,7 @@ def build_about(prefix="../"):
   </ul>
   <h2>How buying works</h2>
   <p>Browse the catalog, find something you like, and get in touch. <strong>{esc(APPT_NOTE)}</strong>
-  We&rsquo;re located at {esc(ADDRESS_SHORT)} (back parking lot, Suite 7, behind Popejoy).
+  We&rsquo;re located at <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Cade%27s+Liquidation+1206+S+Adelaide+St+Suite+7+Normal+IL+61761" target="_blank" rel="noopener">{esc(ADDRESS_SHORT)}</a> (back parking lot, Suite 7, behind Popejoy).
   Every sale includes our 14-day money-back guarantee. Delivery is available for a charge, and sales tax
   applies. Serving <span data-config="serviceArea">{esc(PLACEHOLDER_AREA)}</span> and
   surrounding areas.</p>
