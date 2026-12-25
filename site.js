@@ -285,7 +285,225 @@
     });
   }
 
+  // Merry Christmas popup (homepage only; markup only exists there).
+  // Christmas Day 2026 only: never before Dec 25 00:00 CT and never after
+  // Dec 25 11:59pm CT (epoch 1798264800 = midnight CT Dec 26). Shows once
+  // per visitor per day via a localStorage date key, ~1s after load.
+  function initXmasPopup() {
+    var popup = document.getElementById("xmas-popup");
+    if (!popup) return;
+    var now = Date.now();
+    if (now < 1798178400000 || now >= 1798264800000) return;
+    var d = new Date();
+    var key = "cades-xmas-popup-" + d.getFullYear() + "-" +
+      ("0" + (d.getMonth() + 1)).slice(-2) + "-" +
+      ("0" + d.getDate()).slice(-2);
+    try {
+      if (window.localStorage.getItem(key)) return;
+    } catch (e) { /* storage unavailable: still show once this load */ }
+    var closeBtn = popup.querySelector(".xmas-popup-x");
+    var shopBtn = popup.querySelector(".xmas-popup-btn");
+    var flown = false;
+    // Santa sleigh fly-across, fired once when the popup closes (any
+    // method). Hand-drawn inline SVG silhouette: Santa + gift sack,
+    // four galloping reindeer (Rudolph's glowing nose on the lead),
+    // reins, runners, and a twinkling star/snow trail. Cream/gold
+    // with orange accents; pointer-events none, removes itself after
+    // the ~6s flight. Same Christmas Day 2026 gate as the popup;
+    // skipped entirely for prefers-reduced-motion.
+    function flySanta() {
+      if (flown) return;
+      flown = true;
+      if (Date.now() >= 1798264800000) return;
+      if (window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      function leg(d, delay) {
+        return '<path class="flyby-leg" style="animation-delay:' + delay +
+          's" d="' + d + '" fill="none" stroke="#08294d" stroke-width="10.5" ' +
+          'stroke-linecap="round"/>' +
+          '<path class="flyby-leg" style="animation-delay:' + delay +
+          's" d="' + d + '" fill="none" stroke="currentColor" ' +
+          'stroke-width="6.5" stroke-linecap="round"/>';
+      }
+      function deer(x, y, s, fill, delay, rudolph) {
+        var nose = rudolph
+          ? '<circle class="flyby-nose-glow" cx="130" cy="7" r="12" ' +
+            'fill="#ff2d2d" opacity="0.45"/>' +
+            '<circle cx="130" cy="7" r="5.5" fill="#ff2d2d" ' +
+            'stroke="#08294d" stroke-width="1.5"/>'
+          : '<circle cx="128" cy="7" r="3" fill="#08294d" opacity="0.75"/>';
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + s +
+          ')" color="' + fill + '"><g class="flyby-deer" ' +
+          'style="animation-delay:' + delay + 's">' +
+          leg("M24,52 C15,66 8,76 -3,84", delay) +
+          leg("M36,54 C34,70 38,82 49,90", delay + 0.28) +
+          leg("M84,52 C94,64 104,72 116,76", delay + 0.14) +
+          leg("M73,54 C75,70 71,82 61,90", delay + 0.42) +
+          '<path d="M12,32 C2,28 -5,18 -3,8 C5,12 11,21 13,29 Z" fill="' +
+          fill + '" stroke="#08294d" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '<path d="M12,34 C14,20 32,12 56,12 L76,14 C84,6 94,-4 104,-8 ' +
+          'L122,-2 C131,1 132,10 124,14 L110,18 C104,28 96,40 88,48 ' +
+          'C80,56 66,60 48,59 L28,57 C16,55 10,47 12,34 Z" fill="' + fill +
+          '" stroke="#08294d" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '<g fill="none" stroke="#c9a227" stroke-width="4" ' +
+          'stroke-linecap="round">' +
+          '<path d="M101,-7 C95,-27 83,-40 67,-46"/>' +
+          '<path d="M91,-24 L77,-31"/><path d="M82,-36 L72,-47"/>' +
+          '<path d="M110,-7 C108,-25 100,-38 88,-46"/>' +
+          '<path d="M103,-25 L91,-33"/></g>' +
+          '<ellipse cx="98" cy="3" rx="8" ry="4" fill="' + fill +
+          '" stroke="#08294d" stroke-width="1.8" ' +
+          'transform="rotate(-32 98 3)"/>' +
+          '<path d="M78,15 C85,28 85,42 78,55" fill="none" ' +
+          'stroke="#f97316" stroke-width="6" stroke-linecap="round"/>' +
+          '<circle cx="82" cy="51" r="4.5" fill="#ffc531" ' +
+          'stroke="#08294d" stroke-width="1.5"/>' +
+          '<circle cx="114" cy="4" r="2.2" fill="#08294d"/>' + nose +
+          '</g></g>';
+      }
+      function spark(x, y, s, delay, color) {
+        return '<g transform="translate(' + x + ',' + y + ') scale(' + s +
+          ')"><path class="flyby-spark" style="animation-delay:' + delay +
+          's" d="M0,-11 C1.6,-3.4 3.4,-1.6 11,0 C3.4,1.6 1.6,3.4 0,11 ' +
+          'C-1.6,3.4 -3.4,1.6 -11,0 C-3.4,-1.6 -1.6,-3.4 0,-11 Z" fill="' +
+          color + '"/></g>';
+      }
+      function snow(x, y, r, delay) {
+        return '<circle class="flyby-spark" style="animation-delay:' + delay +
+          's" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#ffffff"/>';
+      }
+      var svg =
+        '<svg viewBox="0 0 740 215" aria-hidden="true" focusable="false">' +
+        // Twinkling star + snow trail behind the sleigh.
+        spark(30, 82, 1, 0, "#ffc531") + spark(58, 112, 0.75, 0.35, "#fff7e6") +
+        spark(22, 138, 0.85, 0.7, "#ff9a3d") + spark(66, 70, 0.6, 0.2, "#ffc531") +
+        spark(48, 162, 0.7, 0.55, "#fff7e6") + spark(78, 142, 0.55, 0.9, "#ffc531") +
+        snow(14, 104, 3, 0.15) + snow(42, 92, 2.4, 0.6) + snow(70, 96, 2.8, 0.3) +
+        snow(34, 178, 2.6, 0.8) + snow(64, 182, 2.2, 0.45) + snow(10, 162, 2.2, 0.25) +
+        // Reins from Santa's hand to each reindeer's harness.
+        '<g fill="none" stroke="#ffc531" stroke-width="3.2" ' +
+        'stroke-linecap="round" opacity="0.95">' +
+        '<path d="M210,104 Q272,130 336,120"/>' +
+        '<path d="M210,104 Q330,126 446,100"/>' +
+        '<path d="M210,104 Q386,128 552,120"/>' +
+        '<path d="M210,104 Q440,122 659,96"/></g>' +
+        // Reindeer team, Rudolph in the lead.
+        deer(262, 94, 0.9, "#f3d894", 0, false) +
+        deer(374, 74, 0.95, "#ffeec2", 0.18, false) +
+        deer(480, 94, 0.9, "#f7e3b0", 0.36, false) +
+        deer(587, 70, 1, "#fff3d6", 0.54, true) +
+        // Gift sack with presents peeking out.
+        '<g stroke="#08294d" stroke-width="2.2" stroke-linejoin="round">' +
+        '<rect x="88" y="30" width="24" height="24" rx="3" fill="#f97316" ' +
+        'transform="rotate(-14 100 42)"/>' +
+        '<rect x="114" y="24" width="22" height="22" rx="3" fill="#0f5cab" ' +
+        'transform="rotate(12 125 35)"/></g>' +
+        '<path d="M96,32 L104,54 M86,42 L110,42" stroke="#fff7e6" ' +
+        'stroke-width="3" transform="rotate(-14 100 42)"/>' +
+        '<path d="M92,120 C72,106 70,72 88,54 C100,42 124,40 136,52 ' +
+        'C150,66 148,100 136,118 C124,132 104,132 92,120 Z" fill="#e8b64c" ' +
+        'stroke="#08294d" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<circle cx="112" cy="47" r="7" fill="#c9a227" stroke="#08294d" ' +
+        'stroke-width="2"/>' +
+        // Santa: orange coat, cream beard, hat, arm out on the reins.
+        '<path d="M138,130 C134,102 142,78 160,68 C178,60 194,72 196,92 ' +
+        'L198,130 Z" fill="#f97316" stroke="#08294d" stroke-width="2.4" ' +
+        'stroke-linejoin="round"/>' +
+        '<path d="M137,110 L197,110 L198,122 L137,122 Z" fill="#08294d"/>' +
+        '<rect x="162" y="109" width="14" height="14" rx="2" fill="none" ' +
+        'stroke="#ffc531" stroke-width="3"/>' +
+        '<path d="M180,84 C194,92 203,98 210,104" fill="none" ' +
+        'stroke="#f97316" stroke-width="12" stroke-linecap="round"/>' +
+        '<circle cx="211" cy="105" r="6.5" fill="#fff7e6" stroke="#08294d" ' +
+        'stroke-width="2"/>' +
+        '<circle cx="168" cy="52" r="15" fill="#ffe3c2" stroke="#08294d" ' +
+        'stroke-width="2.2"/>' +
+        '<path d="M152,50 C149,74 158,90 171,92 C185,90 191,72 186,52 ' +
+        'C179,63 159,63 152,50 Z" fill="#fff7e6" stroke="#08294d" ' +
+        'stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<circle cx="179" cy="56" r="4" fill="#ff9a3d"/>' +
+        '<circle cx="174" cy="49" r="2.2" fill="#08294d"/>' +
+        '<path d="M149,45 C151,24 167,11 186,15 C199,18 206,30 201,41 ' +
+        'C188,34 163,36 149,45 Z" fill="#e4572e" stroke="#08294d" ' +
+        'stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M147,46 C163,37 188,35 202,42" fill="none" ' +
+        'stroke="#fff7e6" stroke-width="8" stroke-linecap="round"/>' +
+        '<circle cx="202" cy="40" r="7" fill="#fff7e6" stroke="#08294d" ' +
+        'stroke-width="2"/>' +
+        // Sleigh: navy body, gold trim and curled runner, twinkle lights.
+        '<path d="M98,128 C86,114 88,98 102,90" fill="none" stroke="#c9a227" ' +
+        'stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M96,126 L226,126 C238,126 244,136 238,148 ' +
+        'C230,162 210,168 186,168 L126,168 C106,168 94,156 92,140 ' +
+        'C91,132 92,126 96,126 Z" fill="#0b3a6b" stroke="#c9a227" ' +
+        'stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M95,134 L233,134" stroke="#ff9a3d" stroke-width="4" ' +
+        'stroke-linecap="round"/>' +
+        '<path d="M138,152 C150,142 166,142 172,150 C177,157 170,164 161,162 ' +
+        'C154,160 154,152 160,150" fill="none" stroke="#ffc531" ' +
+        'stroke-width="3" stroke-linecap="round"/>' +
+        '<circle class="flyby-spark" cx="112" cy="134" r="4" fill="#ff5a5a"/>' +
+        '<circle class="flyby-spark" style="animation-delay:0.3s" cx="146" ' +
+        'cy="134" r="4" fill="#ffc531"/>' +
+        '<circle class="flyby-spark" style="animation-delay:0.6s" cx="180" ' +
+        'cy="134" r="4" fill="#4ade80"/>' +
+        '<circle class="flyby-spark" style="animation-delay:0.9s" cx="214" ' +
+        'cy="134" r="4" fill="#6aa9ff"/>' +
+        '<path d="M128,168 L124,188 M192,168 L196,188" stroke="#c9a227" ' +
+        'stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M82,194 L228,194 C247,194 255,183 251,170 ' +
+        'C248,161 238,159 234,166" fill="none" stroke="#e8b64c" ' +
+        'stroke-width="6" stroke-linecap="round"/>' +
+        '</svg>';
+      var el = document.createElement("div");
+      el.className = "santa-flyby";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = svg;
+      document.body.appendChild(el);
+      var done = false;
+      function remove() {
+        if (done) return;
+        done = true;
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }
+      el.addEventListener("animationend", function (e) {
+        if (e.target === el) remove();
+      });
+      setTimeout(remove, 6600);
+    }
+    function close() {
+      if (popup.hasAttribute("hidden")) return;
+      popup.setAttribute("hidden", "");
+      document.body.style.overflow = "";
+      flySanta();
+    }
+    popup.querySelectorAll("[data-xmas-close]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        close();
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (popup.hasAttribute("hidden")) return;
+      if (e.key === "Escape") { close(); return; }
+      if (e.key === "Tab" && closeBtn && shopBtn) {
+        // Keep focus inside the dialog (close X <-> greeting button).
+        if (e.shiftKey && document.activeElement === closeBtn) {
+          e.preventDefault(); shopBtn.focus();
+        } else if (!e.shiftKey && document.activeElement === shopBtn) {
+          e.preventDefault(); closeBtn.focus();
+        }
+      }
+    });
+    setTimeout(function () {
+      try { window.localStorage.setItem(key, "seen"); } catch (e) {}
+      popup.removeAttribute("hidden");
+      document.body.style.overflow = "hidden";
+      if (closeBtn) closeBtn.focus();
+    }, 1000);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initXmasPopup();
     initDirectionsChooser();
     initFilters();
     initCatTiles();

@@ -50,7 +50,7 @@ FILTERS = ["All", "Washers", "Dryers", "Refrigerators", "Ranges",
 NON_APPLIANCE_CATS = {"Furniture", "Home Decor", "Overstock"}
 
 # Bump when styles.css / site.js change so browsers fetch the fresh files
-ASSET_VER = "69"
+ASSET_VER = "71"
 
 # Canonical public URL of the site (used for share tags, sitemap, schema)
 SITE_URL = "https://cadesliquidation.com"
@@ -626,6 +626,35 @@ def build_index(items, photo_of, sold):
         'fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="2"/></svg>\n'
         f'{_bulbs}\n</div>')
 
+    # Merry Christmas popup — Christmas Day 2026 ONLY (homepage only).
+    # site.js gates it: shows ~1s after load, once per visitor per day
+    # (localStorage date key), and never after Fri Dec 25, 2026 11:59pm CT
+    # (epoch 1798264800 = midnight CT Dec 26). Safe to leave in the markup
+    # after Christmas; remove with the rest of the Christmas theme in January.
+    _popup_pos = [(8.33, 21), (16.67, 25), (25, 21), (41.67, 21), (50, 25),
+                  (58.33, 21), (75, 21), (83.33, 25), (91.67, 21)]
+    _popup_bulbs = "\n".join(
+        f'<span class="bulb {_light_colors[i % 4]}" '
+        f'style="left:{x}%;top:{y}px;animation-delay:{(i * 0.2):.1f}s"></span>'
+        for i, (x, y) in enumerate(_popup_pos))
+    _xmas_popup = f"""<div class="xmas-popup" id="xmas-popup" hidden>
+  <div class="xmas-popup-backdrop" data-xmas-close></div>
+  <div class="xmas-popup-card" role="dialog" aria-modal="true" aria-labelledby="xmas-popup-title" aria-describedby="xmas-popup-desc">
+    <div class="xmas-lights xmas-popup-lights" aria-hidden="true">
+      <svg class="wire" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0,4 Q200,34 400,4 Q600,34 800,4 Q1000,34 1200,4" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/></svg>
+{_popup_bulbs}
+    </div>
+    <button type="button" class="xmas-popup-x" data-xmas-close aria-label="Close Merry Christmas message">&times;</button>
+    <div class="xmas-popup-inner">
+      <p class="xmas-popup-kicker" aria-hidden="true"><span class="xmas-star">&#10022;</span> <span class="xmas-star">&#10022;</span> <span class="xmas-star">&#10022;</span></p>
+      <h2 class="xmas-popup-title" id="xmas-popup-title"><span class="xmas-popup-merry">MERRY</span> <span class="xmas-popup-christmas">CHRISTMAS!</span></h2>
+      <p class="xmas-popup-from">from Cade&rsquo;s Liquidation</p>
+      <p class="xmas-popup-desc" id="xmas-popup-desc">Thank you to all our customers and your families for supporting our small local business this year. We hope your day is filled with family, good food, and a little time to relax.</p>
+      <button type="button" class="btn xmas-popup-btn" data-xmas-close>Merry Christmas!</button>
+    </div>
+  </div>
+</div>"""
+
     body = f"""<section class="hero">
 {_lights}
   <div class="wrap hero-inner">
@@ -736,7 +765,7 @@ def build_index(items, photo_of, sold):
     <a class="btn btn-call btn-lg" href="landlords/">Get a landlord quote</a>
   </div>
 </section>
-{reviews_modal(load_reviews())}"""
+{reviews_modal(load_reviews())}\n{_xmas_popup}"""
     local_ld = json.dumps({
         "@context": "https://schema.org",
         "@type": "Store",
