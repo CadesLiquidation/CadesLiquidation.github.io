@@ -50,7 +50,7 @@ FILTERS = ["All", "Washers", "Dryers", "Refrigerators", "Ranges",
 NON_APPLIANCE_CATS = {"Furniture", "Home Decor", "Overstock"}
 
 # Bump when styles.css / site.js change so browsers fetch the fresh files
-ASSET_VER = "71"
+ASSET_VER = "72"
 
 # Canonical public URL of the site (used for share tags, sitemap, schema)
 SITE_URL = "https://cadesliquidation.com"
@@ -144,6 +144,42 @@ def savings_html(listing_id, price_num):
     save = retail - price_num
     pct = round(save / retail * 100)
     return f'<p class="savings">You save ${save:,.0f} ({pct}%)</p>'
+
+# End of Year Sale 2026: extra 15% off all APPLIANCES, Dec 26 00:00 CT
+# through Dec 31 11:59pm CT. Inventory keeps the regular Facebook price in
+# price/price_num and the discounted price in sale_price; both are rendered
+# and a date gate (inline script in page_shell + site.js/bundle.js, epoch
+# ms CT) shows the sale price only inside the window, so publishing before
+# midnight Dec 26 is safe and prices auto-revert visually on Jan 1.
+# Jan 1 cleanup cron removes sale_price and regenerates.
+EOY_START_MS = 1798264800000   # Dec 26, 2026 00:00 CT
+EOY_NY_MS = 1798524000000      # Dec 29, 2026 00:00 CT (gold/black NY ramp)
+EOY_END_MS = 1798783200000     # Jan 1, 2027 00:00 CT
+
+
+def sale_price_num(item):
+    try:
+        return float(str(item.get("sale_price", "")).replace("$", "").replace(",", ""))
+    except (ValueError, TypeError):
+        return 0
+
+
+def has_sale(item, sold=False):
+    n = sale_price_num(item)
+    return bool(n and not sold and n < (item.get("price_num") or 0))
+
+
+def price_html(item, large=False, sold=False):
+    """Regular price + (date-gated) sale price with the regular crossed off.
+    CSS shows .eoy-sale-price only when <html> has .eoy-on (sale window)."""
+    if not has_sale(item, sold):
+        return esc(item["price"])
+    tag = ('<span class="sale-tag">15% OFF &mdash; End of Year Sale, ends Dec 31</span>'
+           if large else "")
+    return (f'<span class="eoy-regular-price">{esc(item["price"])}</span>'
+            f'<span class="eoy-sale-price"><s class="eoy-was">{esc(item["price"])}</s> '
+            f'{esc(item["sale_price"])}{tag}</span>')
+
 
 # Listing photos that are generic stock shots, not the actual unit for sale
 STOCK_DIR = os.path.join(SRC_DIR, "stock")
@@ -399,6 +435,7 @@ def page_shell(title, meta_desc, body, active, prefix="", og_image=None,
     gtag('config', '{GA_MEASUREMENT_ID}');
   }});
 </script>
+<script>(function(){{var n=Date.now();if(n>={EOY_START_MS}&&n<{EOY_END_MS}){{document.documentElement.classList.add("eoy-on");if(n>={EOY_NY_MS})document.documentElement.classList.add("eoy-ny");}}else if(n>={EOY_END_MS}){{document.documentElement.classList.add("eoy-over");}}}})();</script>
 <link rel="stylesheet" href="{prefix}styles.css?v={ASSET_VER}">
 <link rel="icon" type="image/png" href="{prefix}images/favicon.png">
 <link rel="apple-touch-icon" href="{prefix}images/apple-touch-icon.png">
@@ -420,10 +457,17 @@ def card_html(item, photo_file, prefix="", sold_badge=False):
     stock = photo_file in STOCK_PHOTOS
     dropped = (item.get("prev_price_num") or 0) > (item.get("price_num") or 0)
     # Pending wins: no price-drop tag alongside the PENDING badge (they overlap).
-    drop_badge = ('<span class="drop-badge">Price drop</span>'
+    # During the EOY sale the crossed-off regular price replaces the
+    # price-drop tag/line (CSS hides .eoy-hide-on-sale while .eoy-on),
+    # so the two never stack or overlap.
+    drop_badge = ('<span class="drop-badge eoy-hide-on-sale">Price drop</span>'
                   if dropped and not sold_badge and not item.get("pending") else "")
-    drop_line = (f'<p class="price-drop">was {esc(item["prev_price"])}</p>'
+    drop_line = (f'<p class="price-drop eoy-hide-on-sale">was {esc(item["prev_price"])}</p>'
                  if dropped and not sold_badge else "")
+    # Pending wins: no 15% OFF image badge on a pending item (the sale
+    # price still shows, crossed-off regular beside it).
+    eoy_badge = ('<span class="eoy-badge">15% OFF</span>'
+                 if has_sale(item, sold_badge) and not item.get("pending") else "")
     img_html = (f'<div class="card-img{" stock-photo" if stock else ""}">'
                 f'<img src="{prefix}images/{esc(photo_file)}?v={ASSET_VER}" alt="{esc(item["title"])}" loading="lazy">'
                 + (f'<span class="stock-badge{" stock-badge-low" if sold_badge else ""}">Stock photo &mdash; not the actual unit</span>'
@@ -432,6 +476,7 @@ def card_html(item, photo_file, prefix="", sold_badge=False):
                 + ('<span class="pending-badge">PENDING</span>'
                    if item.get("pending") and not sold_badge else "")
                 + drop_badge
+                + eoy_badge
                 + "</div>")
     return f"""<article class="card" data-cats="{cats}" data-fuel="{item.get('fuel') or ''}" data-color="{item.get('color') or ''}">
   <a href="{prefix}listings/{item['listing_id']}/" class="card-link">
@@ -440,7 +485,7 @@ def card_html(item, photo_file, prefix="", sold_badge=False):
       <span class="badge">{esc(item['category'])}</span>
       <h3>{esc(item['title'])}</h3>
       {retail_html(item['listing_id'], item.get('price_num', 0))}
-      <p class="price">{esc(item['price'])}</p>
+      <p class="price">{price_html(item, sold=sold_badge)}</p>
       {drop_line}
     </div>
   </a>
@@ -655,6 +700,23 @@ def build_index(items, photo_of, sold):
   </div>
 </div>"""
 
+    # Happy New Year popup — Jan 1, 2027 ONLY (homepage only), pure
+    # greeting (no promo/shop/call buttons). site.js gates it once per
+    # visitor that day and fires fireworks when it closes.
+    _ny_popup = f"""<div class="xmas-popup ny-popup" id="ny-popup" hidden>
+  <div class="xmas-popup-backdrop" data-ny-close></div>
+  <div class="xmas-popup-card ny-popup-card" role="dialog" aria-modal="true" aria-labelledby="ny-popup-title" aria-describedby="ny-popup-desc">
+    <button type="button" class="xmas-popup-x" data-ny-close aria-label="Close Happy New Year message">&times;</button>
+    <div class="xmas-popup-inner">
+      <p class="xmas-popup-kicker" aria-hidden="true"><span class="xmas-star">&#10022;</span> <span class="xmas-star">&#10022;</span> <span class="xmas-star">&#10022;</span></p>
+      <h2 class="xmas-popup-title" id="ny-popup-title"><span class="ny-popup-happy">HAPPY</span> <span class="ny-popup-newyear">NEW YEAR!</span></h2>
+      <p class="xmas-popup-from">from Cade&rsquo;s Liquidation</p>
+      <p class="xmas-popup-desc" id="ny-popup-desc">Thank you for supporting our small local business this past year. Here&rsquo;s to a happy, healthy 2027 for you and your family.</p>
+      <button type="button" class="btn xmas-popup-btn ny-popup-btn" data-ny-close>Happy New Year!</button>
+    </div>
+  </div>
+</div>"""
+
     body = f"""<section class="hero">
 {_lights}
   <div class="wrap hero-inner">
@@ -678,10 +740,18 @@ def build_index(items, photo_of, sold):
   </div>
 </section>
 <section class="wrap">
-  <div class="xmas-band">
+  <div class="xmas-band holidays-band">
     <div>
       <strong><span class="xmas-star">&#10022;</span> Happy Holidays <span class="xmas-star">&#10022;</span></strong>
       <p>New appliances in stock now &mdash; every piece is one of a kind. Text Cade to claim yours before it&rsquo;s gone.</p>
+    </div>
+    <a class="btn btn-call btn-lg" href="#catalog">Shop the catalog</a>
+  </div>
+  <div class="eoy-band">
+    <div>
+      <strong><span class="xmas-star">&#10022;</span> END OF YEAR SALE <span class="xmas-star">&#10022;</span></strong>
+      <p class="eoy-band-main">Extra 15% off all appliances &mdash; Dec 26&ndash;31. Every piece is one of a kind; text Cade to claim yours before it&rsquo;s gone.</p>
+      <p class="eoy-ny-line">Ring in the New Year &mdash; Happy New Year! The sale ends Dec 31, so don&rsquo;t wait.</p>
     </div>
     <a class="btn btn-call btn-lg" href="#catalog">Shop the catalog</a>
   </div>
@@ -765,7 +835,7 @@ def build_index(items, photo_of, sold):
     <a class="btn btn-call btn-lg" href="landlords/">Get a landlord quote</a>
   </div>
 </section>
-{reviews_modal(load_reviews())}\n{_xmas_popup}"""
+{reviews_modal(load_reviews())}\n{_xmas_popup}\n{_ny_popup}"""
     local_ld = json.dumps({
         "@context": "https://schema.org",
         "@type": "Store",
@@ -832,6 +902,9 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
                      "availability on this item.</p>")
     stock_badge = ('<span class="stock-badge">Stock photo &mdash; not the actual unit</span>'
                    if photo_files[0] in STOCK_PHOTOS else "")
+    # Pending wins: no 15% OFF image badge when sale-pending (banner shows).
+    if has_sale(item) and not item.get("pending"):
+        stock_badge += '<span class="eoy-badge">15% OFF</span>'
     if len(photo_files) > 1:
         main = photo_files[0]
         total = len(photo_files)
@@ -875,16 +948,21 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
     ask_body = urllib.parse.quote(
         f"Hi Cade, is this still available? {item['title']} ({item['price']})")
     ask_href = f"sms:{SMS_PHONE}?&body={ask_body}"
+    ask_sale_attr = ""
+    if has_sale(item):
+        ask_sale_body = urllib.parse.quote(
+            f"Hi Cade, is this still available? {item['title']} "
+            f"({item['sale_price']} End of Year Sale, was {item['price']})")
+        ask_sale_attr = f' data-eoy-href="sms:{SMS_PHONE}?&body={ask_sale_body}"'
     dropped = (item.get("prev_price_num") or 0) > (item.get("price_num") or 0)
-    drop_line = (f'<p class="price-drop">Price dropped from {esc(item["prev_price"])}</p>'
+    drop_line = (f'<p class="price-drop eoy-hide-on-sale">Price dropped from {esc(item["prev_price"])}</p>'
                  if dropped and not sold and not item.get("orig_price_num") else "")
     orig_num = item.get("orig_price_num") or 0
     orig_html = (f'<p class="retail-lg">Retail <s>${orig_num:,.0f}</s></p>'
                  if orig_num and orig_num > (item.get("price_num") or 0) else "")
-    sale_tag = ('<span class="sale-tag">Sale ends Nov 28</span>'
-                if item.get("sale_price") and not sold else "")
-    sale_perk = ('<p class="sale-perk">Black Friday: free delivery with installation &mdash; ends Nov 28.</p>'
-                 if item.get("sale_price") and not sold else "")
+    sale_perk = ('<p class="sale-perk eoy-sale-only">End of Year Sale: extra 15% off all appliances, Dec 26&ndash;31. '
+                 'The sale price above is the price through Dec 31 &mdash; text Cade to claim it.</p>'
+                 if has_sale(item, sold) else "")
     booking_url = f"{BOOKING_URL}/?item={urllib.parse.quote(item['title'])}"
     cta = ("" if sold else f"""<div class="detail-cta">
       <div class="detail-cta-main">
@@ -893,7 +971,7 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
         {mp_button}
       </div>
       <div class="detail-cta-sub">
-        <a class="btn btn-ghost" href="{ask_href}">Is this still available?</a>
+        <a class="btn btn-ghost" href="{ask_href}"{ask_sale_attr}>Is this still available?</a>
         <button type="button" class="btn btn-ghost" id="share-listing">Share this listing</button>
       </div>
     </div>""")
@@ -905,7 +983,7 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
     <span class="badge">{esc(item['category'])}</span>
     <h1>{esc(item['title'])}</h1>
     {orig_html or retail_html(item['listing_id'], item.get('price_num', 0), size="lg")}
-    <p class="price price-lg">{esc(item['price'])}{sale_tag}</p>
+    <p class="price price-lg">{price_html(item, large=True, sold=sold)}</p>
     {drop_line}
     {savings_html(item['listing_id'], item.get('price_num', 0))}
     {one_only}
@@ -915,7 +993,7 @@ def build_detail(item, descriptions, photo_files, items, photo_of):
     <dl class="facts">
       <div><dt>Condition</dt><dd>{esc(cond)}</dd></div>
       <div><dt>Category</dt><dd>{esc(item['category'])}</dd></div>
-      <div><dt>Price</dt><dd>{esc(item['price'])}</dd></div>
+      <div><dt>Price</dt><dd>{price_html(item, sold=sold)}</dd></div>
     </dl>
     {cta}
     <p class="appt-note">{esc(APPT_NOTE)}</p>
@@ -1906,6 +1984,8 @@ def build_bundle(items, photo_of, descriptions):
         "title": it["title"],
         "price": it["price"],
         "price_num": it.get("price_num", 0),
+        "sale_price": it.get("sale_price"),
+        "sale_price_num": sale_price_num(it) or None,
         "category": it["category"],
         "photo": f"{photo_of[it['listing_id']][0]}?v={ASSET_VER}",
         "retail": RETAIL_PRICES.get(it["listing_id"]),
@@ -1923,6 +2003,7 @@ def build_bundle(items, photo_of, descriptions):
         for c in ["All"] + cats)
     body = f"""<div class="wrap">
   <h1>Bundle Builder</h1>
+  <p class="bundle-intro eoy-sale-only bundle-eoy-note"><strong>End of Year Sale:</strong> prices below already include the extra 15% off all appliances (Dec 26&ndash;31) &mdash; bundle discounts stack on top.</p>
   <p class="bundle-intro">Tap the appliances you want and bundle them for an automatic discount. Popular combos: a kitchen set (fridge + range + dishwasher) or a laundry pair (washer + dryer).</p>
   <div class="bundle-tiers" id="bundle-tiers"></div>
   <div class="bundle-layout">

@@ -13,6 +13,21 @@
   var SITE = "cadesliquidation.com";
 
   var items = window.BUNDLE_ITEMS || [];
+  // End of Year Sale (Dec 26 00:00 - Dec 31 11:59pm CT): inside the
+  // window, swap each item to its sale_price so cards, subtotal, bundle
+  // discount and the text-Cade message all use sale prices — bundle
+  // tiers then stack on top of the 15% off. Outside, regular prices.
+  var EOY_ON = Date.now() >= 1798264800000 && Date.now() < 1798783200000;
+  if (EOY_ON) {
+    items.forEach(function (it) {
+      if (it.sale_price && it.sale_price_num) {
+        it.orig_price = it.price;
+        it.price = it.sale_price;
+        it.price_num = it.sale_price_num;
+        it.eoy = true;
+      }
+    });
+  }
   var selected = {};
   var tiers = DEFAULT_TIERS.slice();
   var activeFilter = "all";
@@ -68,7 +83,11 @@
       '<span class="badge">' + escapeHTML(it.category) + "</span>" +
       '<span class="bcard-title">' + escapeHTML(it.title) + "</span>" +
       retail +
-      '<span class="price">' + escapeHTML(it.price) + "</span>" +
+      '<span class="price">' +
+      (it.eoy ? '<s class="eoy-was">' + escapeHTML(it.orig_price) + "</s> " : "") +
+      escapeHTML(it.price) +
+      (it.eoy && !it.pending ? ' <span class="bcard-eoy">15% OFF</span>' : "") +
+      "</span>" +
       '<span class="bcard-details" role="button" tabindex="0" data-id="' + it.id + '">More details</span>' +
       "</button>";
   }
@@ -142,7 +161,11 @@
     var priceHtml = it.retail
       ? '<span class="bcard-retail">Retail $' + Number(it.retail).toLocaleString() + "</span> "
       : "";
-    priceHtml += '<span class="price">' + escapeHTML(it.price) + "</span>";
+    priceHtml += '<span class="price">' +
+      (it.eoy ? '<s class="eoy-was">' + escapeHTML(it.orig_price) + "</s> " : "") +
+      escapeHTML(it.price) +
+      (it.eoy ? ' <span class="bcard-eoy">15% OFF &mdash; ends Dec 31</span>' : "") +
+      "</span>";
     detailsModal.querySelector(".bmodal-price").innerHTML = priceHtml;
     detailsModal.querySelector(".bmodal-meta").textContent =
       (it.pending ? "Sale pending \u2014 someone is coming to look at this one. " : "") +
@@ -180,6 +203,7 @@
       return "- " + it.title + " (" + it.price + ")" + (it.pending ? " (PENDING)" : "");
     });
     var msg = "Hi Cade! I'd like this bundle from " + SITE + ":\n" + lines.join("\n") +
+      (EOY_ON ? "\n(End of Year Sale prices, 15% off through Dec 31)" : "") +
       "\nSubtotal: " + money(subtotal);
     if (tier) msg += ", bundle discount (" + tier.discountPct + "%): -" + money(discount);
     return msg + "\nTotal before tax: " + money(total);

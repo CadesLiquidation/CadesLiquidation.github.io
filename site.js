@@ -502,7 +502,138 @@
     }, 1000);
   }
 
+  // End of Year Sale date gate (Dec 26 00:00 - Dec 31 11:59pm CT).
+  // The inline <head> script sets .eoy-on/.eoy-ny/.eoy-over before first
+  // paint; this re-applies at each boundary for pages left open across
+  // midnight and swaps "Is this still available?" SMS links to the sale
+  // price while the sale is on.
+  var EOY_START = 1798264800000, EOY_NY = 1798524000000, EOY_END = 1798783200000;
+  function applyEoyGate() {
+    var n = Date.now(), root = document.documentElement;
+    root.classList.toggle("eoy-on", n >= EOY_START && n < EOY_END);
+    root.classList.toggle("eoy-ny", n >= EOY_NY && n < EOY_END);
+    root.classList.toggle("eoy-over", n >= EOY_END);
+    if (n >= EOY_START && n < EOY_END) {
+      document.querySelectorAll("[data-eoy-href]").forEach(function (el) {
+        el.setAttribute("href", el.getAttribute("data-eoy-href"));
+      });
+    }
+    var next = n < EOY_START ? EOY_START : n < EOY_NY ? EOY_NY :
+               n < EOY_END ? EOY_END : 0;
+    if (next) setTimeout(applyEoyGate, Math.min(next - n + 250, 2147483647));
+  }
+
+  // Happy New Year popup (homepage only; markup only exists there).
+  // Jan 1, 2027 CT only, once per visitor that day, pure greeting.
+  // Fireworks (canvas) fire once when it closes; skipped entirely for
+  // prefers-reduced-motion.
+  function initNyPopup() {
+    var popup = document.getElementById("ny-popup");
+    if (!popup) return;
+    var now = Date.now();
+    if (now < EOY_END || now >= EOY_END + 86400000) return;
+    var key = "cades-ny-popup-2027-01-01";
+    try {
+      if (window.localStorage.getItem(key)) return;
+    } catch (e) { /* storage unavailable: still show once this load */ }
+    var closeBtn = popup.querySelector(".xmas-popup-x");
+    var greetBtn = popup.querySelector(".ny-popup-btn");
+    var fired = false;
+    function fireworks() {
+      if (fired) return;
+      fired = true;
+      if (window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var canvas = document.createElement("canvas");
+      canvas.className = "ny-fireworks";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.appendChild(canvas);
+      var ctx = canvas.getContext("2d");
+      var W = canvas.width = window.innerWidth;
+      var H = canvas.height = window.innerHeight;
+      var colors = ["#ffc531", "#f97316", "#fff7e6", "#6aa9ff", "#ff9a3d"];
+      var parts = [], rockets = [], start = Date.now(), lastLaunch = 0;
+      function launch(t) {
+        rockets.push({
+          x: W * (0.15 + Math.random() * 0.7), y: H,
+          vy: -(H * 0.012 + Math.random() * H * 0.004),
+          targetY: H * (0.15 + Math.random() * 0.35),
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+        lastLaunch = t;
+      }
+      function burst(r) {
+        for (var i = 0; i < 70; i++) {
+          var a = (i / 70) * Math.PI * 2 + Math.random() * 0.1;
+          var sp = 1.5 + Math.random() * 4.2;
+          parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp, life: 1,
+            decay: 0.008 + Math.random() * 0.01, color: r.color });
+        }
+      }
+      function frame(t) {
+        var elapsed = Date.now() - start;
+        ctx.clearRect(0, 0, W, H);
+        if (elapsed < 2600 && t - lastLaunch > 420) launch(t);
+        rockets = rockets.filter(function (r) {
+          r.y += r.vy;
+          ctx.fillStyle = r.color;
+          ctx.beginPath(); ctx.arc(r.x, r.y, 3, 0, Math.PI * 2); ctx.fill();
+          if (r.y <= r.targetY) { burst(r); return false; }
+          return true;
+        });
+        parts = parts.filter(function (pt) {
+          pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.045; pt.vx *= 0.985;
+          pt.life -= pt.decay;
+          if (pt.life <= 0) return false;
+          ctx.globalAlpha = Math.max(pt.life, 0);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.4, 0, Math.PI * 2); ctx.fill();
+          return true;
+        });
+        ctx.globalAlpha = 1;
+        if (elapsed < 5200 && (rockets.length || parts.length || elapsed < 2600)) {
+          requestAnimationFrame(frame);
+        } else if (canvas.parentNode) {
+          canvas.parentNode.removeChild(canvas);
+        }
+      }
+      requestAnimationFrame(frame);
+      setTimeout(function () {
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+      }, 6000);
+    }
+    function close() {
+      if (popup.hasAttribute("hidden")) return;
+      popup.setAttribute("hidden", "");
+      document.body.style.overflow = "";
+      fireworks();
+    }
+    popup.querySelectorAll("[data-ny-close]").forEach(function (el) {
+      el.addEventListener("click", close);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (popup.hasAttribute("hidden")) return;
+      if (e.key === "Escape") { close(); return; }
+      if (e.key === "Tab" && closeBtn && greetBtn) {
+        if (e.shiftKey && document.activeElement === closeBtn) {
+          e.preventDefault(); greetBtn.focus();
+        } else if (!e.shiftKey && document.activeElement === greetBtn) {
+          e.preventDefault(); closeBtn.focus();
+        }
+      }
+    });
+    setTimeout(function () {
+      try { window.localStorage.setItem(key, "seen"); } catch (e) {}
+      popup.removeAttribute("hidden");
+      document.body.style.overflow = "hidden";
+      if (closeBtn) closeBtn.focus();
+    }, 1000);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    applyEoyGate();
+    initNyPopup();
     initXmasPopup();
     initDirectionsChooser();
     initFilters();
